@@ -8,7 +8,7 @@ NAV = [("index.html","Home"),("firms.html","Find Prop Firms"),("compare.html","C
 def header(active, page=""):
     links = "".join(f'<a href="{h}" class="{"active" if h==active else ""}">{t}</a>' for h,t in NAV)
     return f"""<header class="site"><div class="container header-in">
-<a class="logo" href="index.html" aria-label="Funded Case home"><img src="assets/logo.jpg" alt="Funded Case — Prop Firm Reviews | Buy Prop Firm Accounts"></a>
+<a class="logo" href="index.html" aria-label="Funded Case home"><img src="assets/logo.png" alt="Funded Case — Prop Firm Reviews | Buy Prop Firm Accounts"></a>
 <nav class="main" id="main-nav">{links}</nav>
 <div class="header-actions">
 <button class="icon-btn" onclick="FC.openSearch()" aria-label="Search">&#8981;</button>
@@ -22,7 +22,7 @@ def header(active, page=""):
 </div></div>"""
 
 FOOTER = """<footer><div class="container"><div class="cols">
-<div><a class="logo" href="index.html"><img src="assets/logo.jpg" alt="Funded Case"></a>
+<div><a class="logo-text" href="index.html">Funded<span>Case</span></a>
 <p style="margin-top:14px;font-size:14px">Find. Compare. Trade. Get Supported. The independent transparency and support platform for the prop trading industry.</p>
 <p style="margin-top:12px;font-size:13px">Funded Case is an independent information and case-facilitation platform. It is not a regulator, court, payment processor, law firm or guarantor of payouts.</p></div>
 <div><h4>Explore</h4><a href="firms.html">All Prop Firms</a><a href="firms.html?sort=score">Top Rated Firms</a><a href="compare.html">Compare Firms</a><a href="reviews.html">Reviews</a><a href="match.html">AI Firm Match</a></div>
@@ -64,7 +64,7 @@ def legal_page(fname, title, body_html):
 <link rel="stylesheet" href="../assets/css/style.css"></head>
 <body data-page="legal">
 <header class="site"><div class="container header-in">
-<a class="logo" href="../index.html"><img src="../assets/logo.jpg" alt="Funded Case"></a>
+<a class="logo" href="../index.html"><img src="../assets/logo.png" alt="Funded Case"></a>
 <nav class="main" id="main-nav"><a href="../index.html">Home</a><a href="../firms.html">Find Prop Firms</a><a href="../compare.html">Compare</a><a href="../reviews.html">Reviews</a><a href="../cases.html">Payout Cases</a><a href="../tools.html">Trader Tools</a><a href="../guides.html">Guides</a><a href="../about.html">About</a></nav>
 <div class="header-actions"><button class="icon-btn menu-btn" id="menu-btn" aria-label="Menu">&#9776;</button><span class="auth-area"></span></div></div></header>
 <main class="section"><div class="container" style="max-width:820px"><h1>{title}</h1><p style="color:var(--muted);margin:8px 0 24px">Last updated: 9 December 2026</p>{body_html}
@@ -83,7 +83,7 @@ os.makedirs(os.path.join(ROOT, "legal"), exist_ok=True)
 page("index.html", "Find the Right Prop Firm", "Compare funding programs, explore trader reviews and access independent support when payout issues arise.", "index.html", "home", """
 <section class="hero"><div class="liquid-blob"></div><img class="hero-bg" src="assets/images/hero.jpg" alt="Trader's desk overlooking the Dubai skyline at dusk">
 <div class="hero-in">
-<p class="eyebrow" style="color:#F2C94C">Prop Firm Reviews &nbsp;|&nbsp; Buy Prop Firm Accounts</p>
+<p class="eyebrow" style="color:#FFD34C">Prop Firm Reviews &nbsp;|&nbsp; Buy Prop Firm Accounts</p>
 <h1>Find the Right <span class="grad-text">Prop Firm.</span><br>Know What You're <span class="grad-text">Signing Up For.</span></h1>
 <p class="lead">Compare funding programs, explore trader reviews and access independent support when payout issues arise.</p>
 <div class="hero-ctas"><a class="btn btn-gold" href="firms.html">Explore Prop Firms →</a><a class="btn btn-dark" style="border:1px solid rgba(255,255,255,.35)" href="cases.html">Submit a Payout Case</a></div>
@@ -106,7 +106,7 @@ page("index.html", "Find the Right Prop Firm", "Compare funding programs, explor
 <div class="grid g3" id="featured" style="margin-top:24px"></div></div></section>
 
 <section class="section"><div class="container"><div class="banner reveal"><img src="assets/images/payout.jpg" alt="Support advisor helping a trader in a modern office">
-<div class="banner-in"><p class="eyebrow" style="color:#F2C94C">Payout support</p><h2>Having trouble with a <span class="grad-text">prop firm payout?</span></h2>
+<div class="banner-in"><p class="eyebrow" style="color:#FFD34C">Payout support</p><h2>Having trouble with a <span class="grad-text">prop firm payout?</span></h2>
 <p>Submit your case securely. Our team reviews the information and may facilitate communication with the prop firm. Facilitation is not a guarantee of payment or legal representation.</p>
 <a class="btn btn-gold" href="cases.html">Submit a Case →</a></div></div>
 <div class="steps" style="margin-top:20px">
