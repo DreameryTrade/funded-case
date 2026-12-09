@@ -1,0 +1,103 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find the Right Prop Firm — Funded Case</title><meta name="description" content="Compare funding programs, explore trader reviews and access independent support when payout issues arise.">
+<link rel="icon" href="assets/logo.jpg">
+<link rel="stylesheet" href="assets/css/style.css"></head>
+<body data-page="home">
+<header class="site"><div class="container header-in">
+<a class="logo" href="index.html" aria-label="Funded Case home"><img src="assets/logo.jpg" alt="Funded Case — Prop Firm Reviews | Buy Prop Firm Accounts"></a>
+<nav class="main" id="main-nav"><a href="index.html" class="active">Home</a><a href="firms.html" class="">Find Prop Firms</a><a href="compare.html" class="">Compare</a><a href="reviews.html" class="">Reviews</a><a href="cases.html" class="">Payout Cases</a><a href="tools.html" class="">Trader Tools</a><a href="guides.html" class="">Guides</a><a href="for-firms.html" class="">For Prop Firms</a><a href="about.html" class="">About</a></nav>
+<div class="header-actions">
+<button class="icon-btn" onclick="FC.openSearch()" aria-label="Search">&#8981;</button>
+<button class="icon-btn menu-btn" id="menu-btn" aria-label="Menu">&#9776;</button>
+<span class="auth-area"></span>
+</div></div></header>
+<div class="search-overlay" id="search-overlay"><div class="box">
+<input id="global-search" type="text" placeholder="Search firms, guides, tools…" oninput="FC.runSearch(this.value)">
+<div class="search-results" id="search-results"></div>
+<button class="btn btn-ghost" style="margin-top:14px" onclick="FC.closeSearch()">Close</button>
+</div></div>
+
+<section class="hero"><div class="liquid-blob"></div><img class="hero-bg" src="assets/images/hero.jpg" alt="Trader's desk overlooking the Dubai skyline at dusk">
+<div class="hero-in">
+<p class="eyebrow" style="color:#F2C94C">Prop Firm Reviews &nbsp;|&nbsp; Buy Prop Firm Accounts</p>
+<h1>Find the Right <span class="grad-text">Prop Firm.</span><br>Know What You're <span class="grad-text">Signing Up For.</span></h1>
+<p class="lead">Compare funding programs, explore trader reviews and access independent support when payout issues arise.</p>
+<div class="hero-ctas"><a class="btn btn-gold" href="firms.html">Explore Prop Firms →</a><a class="btn btn-dark" style="border:1px solid rgba(255,255,255,.35)" href="cases.html">Submit a Payout Case</a></div>
+<form class="searchbar" action="firms.html" method="get" onsubmit="return true"><input id="hero-search" name="q" type="text" placeholder="Search a prop firm, e.g. FTMO…" aria-label="Search prop firms"><select name="model" aria-label="Challenge type"><option value="">All models</option><option>One-Step</option><option>Two-Step</option><option>Three-Step</option><option>Instant Funding</option></select><button class="btn btn-gold" type="submit">Search</button></form>
+<div class="hero-stats"><div><b><span data-count="8">0</span></b><span>firms listed (sample)</span></div><div><b><span data-count="4">0</span></b><span>free trading tools</span></div><div><b><span data-count="13">0</span></b><span>case status stages</span></div><div><b>100%</b><span>independent — no paid ratings</span></div></div>
+</div></section>
+
+<section class="section"><div class="container">
+<div class="reveal"><p class="eyebrow">The prop firm market, made clear</p><h2 style="font-size:clamp(26px,3.6vw,38px);margin:8px 0 6px">Compare account sizes, fees, drawdown rules<br>and payout conditions — all in one place.</h2>
+<p class="lead">Every figure on this site is labelled with its source and last-checked date. Sample data is marked as sample. Nothing here is a paid ranking.</p></div>
+<div class="grid g3" style="margin-top:32px">
+<div class="card reveal"><h3>1 · Discover</h3><p>Search and filter a structured directory by account size, challenge model, drawdown, profit split and payout frequency.</p><a class="btn btn-ghost btn-sm" style="margin-top:14px" href="firms.html">Browse firms →</a></div>
+<div class="card reveal"><h3>2 · Compare</h3><p>Line up to four firms side by side — rules, pricing, sizes, drawdown method and payout terms, with differences highlighted.</p><a class="btn btn-ghost btn-sm" style="margin-top:14px" href="compare.html">Compare firms →</a></div>
+<div class="card reveal"><h3>3 · Get supported</h3><p>If a payout stalls, submit a structured case. We review the evidence, contact the firm and keep a documented trail.</p><a class="btn btn-ghost btn-sm" style="margin-top:14px" href="cases.html">Open a case →</a></div>
+</div></div></section>
+
+<section class="section off"><div class="container">
+<div style="display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap" class="reveal"><div><p class="eyebrow">Featured prop firms</p><h2 style="font-size:clamp(26px,3.6vw,38px);margin-top:8px">Featured firms</h2></div><a class="btn btn-dark" href="firms.html">View all firms →</a></div>
+<p style="color:var(--muted);margin-top:8px">Sample data — verify on the official site. Featured placement is illustrative in this demo build and is not a ranking.</p>
+<div class="grid g3" id="featured" style="margin-top:24px"></div></div></section>
+
+<section class="section"><div class="container"><div class="banner reveal"><img src="assets/images/payout.jpg" alt="Support advisor helping a trader in a modern office">
+<div class="banner-in"><p class="eyebrow" style="color:#F2C94C">Payout support</p><h2>Having trouble with a <span class="grad-text">prop firm payout?</span></h2>
+<p>Submit your case securely. Our team reviews the information and may facilitate communication with the prop firm. Facilitation is not a guarantee of payment or legal representation.</p>
+<a class="btn btn-gold" href="cases.html">Submit a Case →</a></div></div>
+<div class="steps" style="margin-top:20px">
+<div class="step reveal"><b>1</b><h4>Submit the issue</h4><p>Tell us what happened, with dates and amounts.</p></div>
+<div class="step reveal"><b>2</b><h4>Provide evidence</h4><p>Upload confirmations, screenshots and tickets.</p></div>
+<div class="step reveal"><b>3</b><h4>We review it</h4><p>A support agent assesses the evidence fairly.</p></div>
+<div class="step reveal"><b>4</b><h4>Firm responds</h4><p>The firm is invited to respond within a deadline.</p></div>
+<div class="step reveal"><b>5</b><h4>Outcome shared</h4><p>Status and outcome are communicated to you.</p></div>
+</div></div></section>
+
+<section class="section off"><div class="container">
+<div class="reveal"><p class="eyebrow">Trader tools</p><h2 style="font-size:clamp(26px,3.6vw,38px);margin:8px 0 6px">Trade with better information.</h2><p class="lead">Free tools that actually calculate — no sign-up required to try them.</p></div>
+<div class="grid g4" style="margin-top:28px">
+<div class="card reveal"><h3>Drawdown calculator</h3><p>Daily and maximum loss limits for any account size.</p><a class="btn btn-ghost btn-sm" style="margin-top:12px" href="tools.html">Open tool →</a></div>
+<div class="card reveal"><h3>Profit split calculator</h3><p>Your share, the firm's share and net payout.</p><a class="btn btn-ghost btn-sm" style="margin-top:12px" href="tools.html">Open tool →</a></div>
+<div class="card reveal"><h3>Position size calculator</h3><p>Risk-based position sizing for your stop loss.</p><a class="btn btn-ghost btn-sm" style="margin-top:12px" href="tools.html">Open tool →</a></div>
+<div class="card reveal"><h3>AI firm match</h3><p>Answer a few questions, get a shortlist that fits you.</p><a class="btn btn-ghost btn-sm" style="margin-top:12px" href="match.html">Try the matcher →</a></div>
+</div>
+<div class="banner reveal" style="margin-top:24px;min-height:260px"><img src="assets/images/tools.jpg" alt="Modern trading workstation with charts"><div class="banner-in"><h2>Plus a journal &amp; payout tracker</h2><p>Record trades, track win rate and profit factor, and keep every payout request in one place — private to you.</p><a class="btn btn-gold" href="tools.html">Open all tools →</a></div></div>
+</div></section>
+
+<section class="section"><div class="container">
+<div class="reveal"><p class="eyebrow">Latest guides</p><h2 style="font-size:clamp(26px,3.6vw,38px);margin:8px 0 24px">Learn the rules before you pay.</h2></div>
+<div class="grid g3">
+<div class="card guide-card reveal"><img class="guide-img" src="assets/images/guide-rules.jpg" alt="Trader studying printed charts"><div class="pad"><span class="badge">Rule explainer</span><h3 style="margin-top:10px">Drawdown, explained</h3><p>Static vs trailing — and why drawdown breaches more accounts than any other rule.</p><a class="btn btn-ghost btn-sm" style="margin-top:12px" href="guides.html#understand-drawdown">Read guide →</a></div></div>
+<div class="card guide-card reveal"><img class="guide-img" src="assets/images/guide-payout.jpg" alt="Phone showing a payment notification beside a laptop"><div class="pad"><span class="badge">Payout guide</span><h3 style="margin-top:10px">How payouts actually work</h3><p>Cycles, minimums, KYC — and what to do when a payout is delayed.</p><a class="btn btn-ghost btn-sm" style="margin-top:12px" href="guides.html#payout-process">Read guide →</a></div></div>
+<div class="card guide-card reveal"><img class="guide-img" src="assets/images/guide-compare.jpg" alt="Trader comparing options on a laptop"><div class="pad"><span class="badge">Comparison</span><h3 style="margin-top:10px">Compare before you buy</h3><p>The 10 numbers that matter more than the fee.</p><a class="btn btn-ghost btn-sm" style="margin-top:12px" href="guides.html#compare-before-you-buy">Read guide →</a></div></div>
+</div></div></section>
+
+<section class="section off"><div class="container"><div class="grid g2" style="align-items:center">
+<div class="reveal"><p class="eyebrow">Trust &amp; transparency</p><h2 style="font-size:clamp(26px,3.6vw,36px);margin:8px 0 12px">A fairer standard for prop firm transparency.</h2>
+<p style="color:var(--muted)">Funded Case is built to help traders make informed choices and encourage responsible participation across the prop trading industry. Our rules are simple and public:</p>
+<ul style="margin:16px 0 0 20px;color:var(--muted)"><li>Commercial partnerships never buy a better rating.</li><li>No paid removal of a legitimate negative review.</li><li>No firm can pay to change a complaint outcome.</li><li>Allegations are never published as established fact without review.</li><li>Private evidence is never publicly accessible by default.</li></ul>
+<a class="btn btn-dark" style="margin-top:20px" href="about.html">How we work →</a></div>
+<div class="reveal"><img src="assets/images/about.jpg" alt="Analysts reviewing trading documents together" style="border-radius:18px;box-shadow:var(--shadow-lg)"></div>
+</div></div></section>
+
+<footer><div class="container"><div class="cols">
+<div><a class="logo" href="index.html"><img src="assets/logo.jpg" alt="Funded Case"></a>
+<p style="margin-top:14px;font-size:14px">Find. Compare. Trade. Get Supported. The independent transparency and support platform for the prop trading industry.</p>
+<p style="margin-top:12px;font-size:13px">Funded Case is an independent information and case-facilitation platform. It is not a regulator, court, payment processor, law firm or guarantor of payouts.</p></div>
+<div><h4>Explore</h4><a href="firms.html">All Prop Firms</a><a href="firms.html?sort=score">Top Rated Firms</a><a href="compare.html">Compare Firms</a><a href="reviews.html">Reviews</a><a href="match.html">AI Firm Match</a></div>
+<div><h4>Trader Support</h4><a href="cases.html">Submit a Case</a><a href="cases.html#track">Track a Case</a><a href="cases.html">How Case Support Works</a><a href="reviews.html">Review Guidelines</a><a href="about.html">Safety &amp; Verification</a></div>
+<div><h4>Tools</h4><a href="tools.html">Drawdown Calculator</a><a href="tools.html">Profit Split Calculator</a><a href="tools.html">Position Size Calculator</a><a href="tools.html#journal">Trading Journal</a><a href="tools.html#payouts">Payout Tracker</a></div>
+<div><h4>Company</h4><a href="about.html">About Funded Case</a><a href="contact.html">Contact</a><a href="legal/editorial-policy.html">Editorial Policy</a><a href="legal/affiliate-disclosure.html">Affiliate Disclosure</a><a href="legal/privacy.html">Privacy Policy</a><a href="legal/terms.html">Terms of Use</a><a href="legal/complaints-policy.html">Complaints Policy</a></div>
+</div><div class="foot-bottom"><span>© 2026 Funded Case. All rights reserved.</span><span>Sample firm data — verify on official sites. Trading involves risk.</span></div></div></footer>
+<div class="modal-back" id="auth-modal"><div class="modal">
+<h3 id="auth-title">Welcome back</h3><p style="color:var(--muted);font-size:14px">Demo account — stored only in your browser for this demo build.</p>
+<form onsubmit="FC.submitAuth(event)"><label for="auth-name">Your name</label><input id="auth-name" type="text" required placeholder="e.g. Alex Trader">
+<label for="auth-email">Email</label><input id="auth-email" type="email" required placeholder="you@example.com">
+<label for="auth-pass">Password</label><input id="auth-pass" type="password" required minlength="6" placeholder="At least 6 characters">
+<button class="btn btn-gold" id="auth-submit" type="submit" style="width:100%;margin-top:20px">Sign in</button></form>
+<button class="btn btn-ghost" style="width:100%;margin-top:10px" onclick="FC.closeAuth()">Cancel</button></div></div>
+<div class="tray" id="tray"></div>
+<script src="assets/data/firms.js"></script>
+<script src="assets/js/app.js"></script>
+</body></html>
