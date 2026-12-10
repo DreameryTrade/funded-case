@@ -18,28 +18,39 @@ FOOT=[("Explore",[("All firms","firms.html"),("Challenges","challenges.html"),("
 ("Tools & insights",[("Tools","tools.html"),("Insights","insights.html"),("Guides","guides.html"),("Methodology","methodology.html")]),
 ("Company & business",[("About","about.html"),("How it works","how-it-works.html"),("For firms","for-firms.html"),("Demo portals","demo-portals.html"),("Sitemap","sitemap.html")])]
 def esc(s): return html.escape(str(s),quote=True)
+ICONS={
+"search":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+"sun":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+"menu":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+"home":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
+"compass":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>',
+"scale":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 21h14M12 6 6 6m6 0 6 0M6 6l-2.5 6a3.5 3.5 0 0 0 5 0L6 6Zm12 0-2.5 6a3.5 3.5 0 0 0 5 0L18 6Z"/></svg>',
+"case":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+"user":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>',
+"dot":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg>'}
+def icon(n): return ICONS.get(n,ICONS["dot"])
 def header(active="",prefix=""):
     nav="".join(f'<a href="{prefix}{href}" class="{"active" if label==active else ""}">{label}</a>' for label,href in NAV)
     mega="".join("<div><h4>"+g+"</h4>"+"".join(f'<a href="{prefix}{h}">{l}</a>' for l,h in items)+"</div>" for g,items in MEGA)
-    return f'''<header class="site"><div class="wrap upper">
+    return f'''<header class="site"><div class="announce" id="announcement-bar" hidden></div><div class="wrap upper">
 <a class="logo" href="{prefix}index.html" aria-label="Funded Case home"><img class="logo-dark" src="{prefix}assets/logo-dark.png" alt="FundedCase — Prop Firm Reviews | Buy Prop Firm Accounts" width="1824" height="412"><img class="logo-light" src="{prefix}assets/logo.png" alt="" width="1824" height="412"></a>
 <div class="gsearch"><input id="global-search" type="search" placeholder="Search firms, tools, guides…" aria-label="Search Funded Case"><div class="search-results" id="search-results"></div></div>
 <nav class="market-sel" aria-label="Market"><a href="{prefix}forex.html">Forex</a><a href="{prefix}futures.html">Futures</a><a href="{prefix}crypto.html">Crypto</a><a href="{prefix}perpetuals.html">Perps</a></nav>
-<button class="icon-btn" id="search-btn" type="button" aria-label="Open search">Search</button>
-<button class="icon-btn" id="theme-toggle" type="button">Light</button>
+<button class="icon-btn" id="search-btn" type="button" aria-label="Open search" title="Search">{icon("search")}</button>
+<button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch colour theme" title="Theme">{icon("sun")}</button>
 <button class="btn btn-signin" type="button" data-auth>Sign in</button>
 <button class="btn btn-gold" type="button" data-auth>Create demo account</button>
-<button class="icon-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="mega">Menu</button>
+<button class="icon-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="mega" aria-label="Open menu" title="Menu">{icon("menu")}</button>
 </div><div class="lower"><div class="wrap lower-in">{nav}<a href="{prefix}demo-portals.html">Demo portals</a></div></div>
-<div class="mega" id="mega"><div class="wrap mega-grid">{mega}</div></div></header>'''
+<div class="mega" id="mega"><div class="wrap mega-grid">{mega}</div></div><div class="ticker" aria-label="Market ticker (demo snapshot, no live feed connected)"><div class="ticker-track" id="ticker-track"></div></div></header>'''
 def footer(prefix=""):
     cols="".join("<div><h4>"+g+"</h4>"+"".join(f'<a href="{prefix}{h}">{l}</a>' for l,h in items)+"</div>" for g,items in FOOT)
     return f'''<footer class="site"><div class="wrap foot-grid">
-<div><div class="wordmark">Funded<span>Case</span></div><p class="muted small">Find. Compare. Trade. Get Supported.<br>Independent prop firm discovery, comparison and payout-case support. Commercial partnerships never buy a better rating.</p><p><span class="badge amber">Demo build — sample/fictional data labelled</span></p></div>
+<div class="foot-brand"><div class="wordmark">Funded<span>Case</span></div><p class="muted small">Find. Compare. Trade. Get Supported.<br>Independent prop firm discovery, comparison and payout-case support. Commercial partnerships never buy a better rating.</p><p><span class="badge amber">Demo build — sample/fictional data labelled</span></p></div>
 {cols}</div>
 <div class="wrap foot-bottom"><span>© 2026 Funded Case (demo build). Not a regulator, law firm or payment processor. Payouts are never guaranteed.</span>
 <span><a href="{prefix}legal/privacy.html">Privacy</a> · <a href="{prefix}legal/terms.html">Terms</a> · <a href="{prefix}legal/affiliate-disclosure.html">Affiliate disclosure</a> · <a href="{prefix}cookies.html">Cookies</a> · <a href="{prefix}accessibility.html">Accessibility</a></span></div></footer>
-<nav class="bottom-nav" aria-label="Mobile"><a href="{prefix}index.html">Home</a><a href="{prefix}firms.html">Explore</a><a href="{prefix}compare.html">Compare</a><a href="{prefix}cases.html">Cases</a><a href="{prefix}demo-portals.html">Account</a></nav>
+<nav class="bottom-nav" aria-label="Mobile"><a href="{prefix}index.html">{icon("home")}<span>Home</span></a><a href="{prefix}firms.html">{icon("compass")}<span>Explore</span></a><a href="{prefix}compare.html">{icon("scale")}<span>Compare</span></a><a href="{prefix}cases.html">{icon("case")}<span>Cases</span></a><a href="{prefix}demo-portals.html">{icon("user")}<span>Account</span></a></nav>
 <div class="drawer" id="plan-drawer" aria-label="Plan details"></div>
 <div class="modal-back" id="auth-modal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
 <h2 id="auth-title">Create a demo account</h2><p class="muted">Demo only. Nothing is sent to a server and no real password is collected. Your demo name is stored in this browser so portal prototypes can greet you.</p>
@@ -77,19 +88,15 @@ offer_cards="".join(f'''<div class="offer-card"><span class="badge amber">Fictio
 <p style="margin:0"><button class="btn btn-sm" type="button" data-copy="DEMO-{n.upper()}">Copy demo code</button> <a class="btn btn-sm" href="offers.html">Offer rules</a></p></div>'''
  for n in ["Aurora","Beacon","Cobalt","Delta","Ember","Falcon","Granite","Harbour"])
 home=f'''
-<section class="section" style="padding-top:22px"><div class="wrap">
+<section class="hero"><div class="wrap">
 <p class="eyebrow">Independent prop firm marketplace</p>
-<h1>Find and Compare <span class="grad-text">Prop Trading Firms</span></h1>
-<p class="muted" style="max-width:820px">Compare evaluation plans, rules and payout terms in one dense table — then get structured support if a payout stalls. Counts below come only from records loaded in this build: <b>8</b> real-brand profiles pending verification, <b>0</b> verified reviews, <b>0</b> verified offers. <a href="methodology.html">How our methodology works</a>.</p>
-<div class="banner" style="min-height:230px">{img("payout","Professional meeting with warm gold light",lazy=False)}
+<h1>Find. Compare. <span class="grad-text">Trade with Clarity.</span></h1>
+<p class="lead">Discover the next generation of prop firm comparison — researched programmes, transparent rules and structured payout-case support. <b id="stat-firms">—</b> firms researched from official sources · 0 verified reviews · 0 verified offers. <a href="methodology.html">Our methodology</a></p><div class="hero-cta"><a class="btn btn-gold" href="firms.html">Explore Prop Firms →</a><a class="btn" href="cases.html">Payout-case support</a></div><nav class="segmented" aria-label="Marketplace market"><a class="active" href="forex.html">Forex</a><a href="futures.html">Futures</a><a href="crypto.html">Crypto</a><a href="perpetuals.html">Perps</a></nav><div class="hero-stats"><span class="stat"><b id="stat-firms2">—</b> firms researched</span><span class="stat"><b>13</b> case stages</span><span class="stat"><b>15</b> trader tools</span><span class="stat"><b>100%</b> independent</span></div></div></section>
+<section class="section" style="padding-top:10px"><div class="wrap">
+<div class="banner banner-slim">{img("campaign-banner-wide","Trading team in a cinematic black and champagne-gold office, wide banner composition",lazy=False)}
 <div class="banner-in"><span class="badge gold">Payout-case support</span><h2 style="color:#fff;margin-top:8px">Payout stalled? Build a case both sides can review.</h2>
 <p style="margin:0;max-width:620px">Structured intake, evidence checklist, firm reply deadline and a visible timeline. No guaranteed outcome — a fair, documented process.</p>
 <p><a class="btn btn-gold" href="cases.html">Start a demo case</a> <a class="btn" href="how-it-works.html">How it works</a></p></div></div>
-</div></section>
-<section class="section" style="padding-top:6px"><div class="wrap">
-<div class="section-head"><div><h2>Featured offers</h2><p class="muted small">No verified offers yet, so this panel is a clearly labelled fictional design preview — never invented discounts on real firms.</p></div>
-<a class="btn btn-sm" href="offers.html">All offers & rules</a></div>
-<div class="offers-grid">{offer_cards}</div>
 </div></section>
 <section class="section"><div class="wrap">
 <div class="tabs" id="home-tabs" role="tablist">
@@ -97,10 +104,15 @@ home=f'''
 <button type="button" data-tab="offers">Offers</button><button type="button" data-tab="reviews">Reviews</button></div>
 <div id="tab-firms"><div class="section-head"><div><h2>Prop firms</h2><p class="muted small">Real-brand directory. Figures publish only after verification against official terms — unknowns are shown as unknown, never filled in.</p></div>
 <a class="btn btn-sm" href="firms.html">All firms</a></div><div id="home-firm-table"></div></div>
-<div id="tab-challenges" hidden><div class="section-head"><div><h2>Challenges</h2><p class="muted small">Plan-level comparison runs on a fictional demo dataset until real plans are verified.</p></div>
+<div id="tab-challenges" hidden><div class="section-head"><div><h2>Challenges</h2><p class="muted small">Researched programmes from official firm sources, checked 10 Dec 2026.</p></div>
 <a class="btn btn-sm" href="challenges.html">All challenges</a></div><div id="home-plan-table"></div></div>
 <div id="tab-offers" hidden><div class="card empty"><h3>No verified offers yet</h3><p>When a firm confirms an offer in writing, it will appear here with terms, validity, eligibility, source and affiliate disclosure. Until then we show no discounts.</p><a class="btn btn-gold" href="offers.html">How offers will work</a></div></div>
 <div id="tab-reviews" hidden><div class="card empty"><h3>No verified reviews yet</h3><p>Funded Case has not collected verified trader reviews, so there are no ratings to show. We do not import or invent review counts.</p><a class="btn btn-gold" href="reviews.html">Review standards</a></div></div>
+</div></section>
+<section class="section" style="padding-top:6px"><div class="wrap">
+<div class="section-head"><div><h2>Featured offers</h2><p class="muted small">Logo tiles for researched firms. No verified discounts yet — we never invent offers on real firms.</p></div>
+<a class="btn btn-sm" href="offers.html">All offers & rules</a></div>
+<div class="offers-grid" id="home-offers"></div>
 </div></section>
 <section class="section"><div class="wrap"><div class="card" style="display:grid;grid-template-columns:1.2fr .8fr;gap:20px;align-items:center">
 <div><p class="eyebrow">Signature workflow</p><h2>Payout-case support, step by step</h2>
@@ -108,7 +120,7 @@ home=f'''
 <p><a class="btn btn-gold" href="cases.html">Open case support</a> <a class="btn" href="cases.html?ref=FC-DEMO-1001">See a fictional timeline</a></p></div>
 {img("about","Analysts reviewing documents together")}
 </div></div></section>
-<section class="section"><div class="wrap"><div class="section-head"><div><h2>Insights & education</h2><p class="muted small">Original Funded Case articles. No scraped news, no fake live views.</p></div><a class="btn btn-sm" href="insights.html">All insights</a></div>
+<section class="section"><div class="wrap"><div class="section-head"><div><h2>Insights & education</h2><p class="muted small">Original guides and market education from the Funded Case team.</p></div><a class="btn btn-sm" href="insights.html">All insights</a></div>
 <div class="grid g3">
 <div class="card">{img("guide-rules","Trader studying printed charts")}<h3 style="margin-top:10px"><a href="article.html?slug=understand-drawdown">Drawdown, explained without the jargon</a></h3><p class="muted small">Static vs trailing, and why the calculation method matters more than the percentage.</p></div>
 <div class="card">{img("guide-payout","Phone showing a payment notification beside a laptop")}<h3 style="margin-top:10px"><a href="article.html?slug=payout-process">How prop firm payouts actually work</a></h3><p class="muted small">The full chain from eligibility to settlement, and where delays really happen.</p></div>
@@ -122,10 +134,10 @@ home=f'''
 </div></div></section>
 <section class="section"><div class="wrap"><h2>Frequently asked questions</h2>
 {faq([("Which prop firm is best?","There is no single best firm. The right choice depends on your market, budget, drawdown tolerance and payout needs. Funded Case shows verified fields only and explains unknowns, rather than crowning a winner from invented scores."),
-("Are the firms on this page verified?","Not yet. The 8 real-brand profiles are shells pending verification against official terms. Every figure will carry a source and checked date before it is published."),
+("Are the firms on this page verified?","Profiles show only fields verified against official firm sources, with source and checked date. Unknown fields stay explicitly unverified."),
 ("Can Funded Case guarantee my payout?","No. Case support is facilitation: structured intake, evidence review, a firm reply deadline and a documented outcome. We are not a regulator, court or law firm."),
 ("Why are there no discounts or review scores?","Because none have been verified yet. Showing invented discounts or review counts, even with a disclaimer, would mislead traders. Empty states are honest states.")])}
-<div class="banner" style="margin-top:18px">{img("hero","Trader desk overlooking a city skyline at dusk")}
+<div class="banner" style="margin-top:18px">{img("newsletter-promo","Trader receiving market insights on a phone at dusk")}
 <div class="banner-in"><h2 style="color:#fff">Get the verified-data launch note</h2><p style="margin:0">Demo newsletter form — nothing is sent or stored on a server in this build.</p>
 <form data-demo-form="Demo only: no email was sent or stored. In production this would use double opt-in with a privacy notice." style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
 <input type="email" required placeholder="you@example.com" aria-label="Email address" style="height:42px;border-radius:10px;border:1px solid var(--border);padding:0 14px;min-width:240px;background:#fff;color:#111">
@@ -133,15 +145,22 @@ home=f'''
 </div></section>'''
 add("index.html","Find and Compare Prop Trading Firms","Compare prop firms, challenges, rules and payout terms, with structured payout-case support.",home,"Home")
 
+
+PAGE_IMG={"firms.html":"firms","challenges.html":"challenge-explained","offers.html":"campaign-banner-offers","rankings.html":"guide-compare","reviews.html":"education-psychology","rules.html":"guide-rules","spreads.html":"market-forex-sessions","payouts.html":"payout-methods","leaderboard.html":"payout","compare.html":"guide-compare","match.html":"education-strategy","cases.html":"resolution-support","tools.html":"tools","calendar.html":"tools-calendar","insights.html":"education-strategy","guides.html":"education-journaling","categories.html":"market-forex","demo-accounts.html":"demo-account","instant-funding.html":"instant-funding","ea-trading.html":"ea-trading","news-trading.html":"strategy-news-trading","weekend-holding.html":"weekend-holding","payment-methods.html":"payout-methods","payout-methods.html":"payout-support","platforms.html":"market-perps-detail","about.html":"company-team","for-firms.html":"for-firms","partnership.html":"partner-program","claim.html":"claim-support","affiliate-program.html":"affiliate-program","referral.html":"referral-program","loyalty.html":"loyalty-program","rewards.html":"loyalty-program","careers.html":"company-team","press.html":"company-team","contact.html":"payout-support","transparency.html":"resolution-support","how-it-works.html":"challenge-explained","methodology.html":"education-risk-management","tools-drawdown.html":"tools-drawdown","tools-position-size.html":"tools-position-size","tools-compounding.html":"tools-compounding","tools-growth.html":"tools-compounding","tools-journal.html":"education-journaling","tools-payout-tracker.html":"payout-support"}
+def page_banner(path,title):
+    name=PAGE_IMG.get(path)
+    if not name: return ""
+    return f'<div class="banner banner-slim" style="margin:14px 0 18px">{img(name,title+" — Funded Case visual",1600,900)}<div class="banner-in"><span class="badge gold">Funded Case</span><h2 style="color:#fff;margin-top:8px">{esc(title)}</h2></div></div>'
 def simple(path,title,desc,body,active="",crumb=None,noindex=False):
-    add(path,title,desc,f'<section class="section"><div class="wrap">{body}</div></section>',active,crumb or title,noindex)
+    if "</h1>" in body and path in PAGE_IMG: body=body.replace("</h1>","</h1>"+page_banner(path,title),1)
+    add(path,title,desc,f'<section class="section page-section"><div class="wrap">{body}</div></section>',active,crumb or title,noindex)
 def filters_firms():
     return '''<div class="filters"><div class="field"><label for="f-q">Search</label><input id="f-q" type="search" placeholder="Firm name"></div>
 <div class="field"><label for="f-market">Market</label><select id="f-market"><option value="">All markets</option><option>Forex/CFD</option><option>Futures</option><option>Crypto</option><option>Perpetuals</option></select></div>
 <div class="field"><label for="f-sort">Sort</label><select id="f-sort"><option value="relevance">Relevance</option><option value="az">A–Z</option><option value="new">Recently added</option></select></div>
 <button class="btn" id="f-reset" type="button">Reset filters</button><span class="muted small" id="f-count"></span></div>'''
 simple("firms.html","All prop firms","Directory of prop firms with verification status shown honestly.",
- f'''<h1>All prop firms</h1><p class="muted">Real-brand directory. V1 illustrative scores, fees and quotes were removed in V2; figures publish only after verification against official terms. For layout stress-testing, open the <a href="sandbox.html">fictional fixture sandbox</a> (30 synthetic firms, noindex).</p>
+ f'''<h1>All prop firms</h1><p class="muted">Researched firm directory. Figures come from official firm sources with checked dates; unknown fields stay explicitly unverified, and no ratings or discounts are invented. For layout stress-testing, open the <a href="sandbox.html">fictional fixture sandbox</a> (30 synthetic firms, noindex).</p>
 {filters_firms()}<div id="directory-table"></div><p><button class="btn" id="f-more" type="button">Load more</button></p>
 <div class="notice">Sorting by rating, fee or allocation unlocks only when those fields are verified. Unknowns always sort last.</div>''',"Firms")
 simple("sandbox.html","Fixture sandbox (fictional)","Fictional fixture dataset for layout testing.",
@@ -153,12 +172,12 @@ for slug,title,terms in [
  ("crypto","Crypto prop firms","Spot/CFD crypto exposure, weekend trading, volatility limits and payout methods. Confirm instrument list and country eligibility on official terms."),
  ("perpetuals","Perpetuals prop firms","Perpetual futures with funding rates and liquidation mechanics. Compare funding treatment, margin mode and maximum leverage per plan.")]:
     simple(slug+".html",title,title+" — market hub with honest verification states.",
-     f'''<h1>{title}</h1><p class="muted">{terms}</p><div class="banner" style="min-height:180px;margin-bottom:16px">{img("market-futures" if slug=="futures" else "market-crypto" if slug in ("crypto","perpetuals") else "hero",title+" market visual",1600,900,lazy=False)}<div class="banner-in"><h2 style="color:#fff">{title}</h2><p style="margin:0">Market-specific rules and terminology, verified fields only.</p></div></div>
-<div class="demo-banner">Market assignments in the real-brand directory are <b>unverified hints</b> until checked against official terms. No firm is ranked here.</div>
+     f'''<h1>{title}</h1><p class="muted">{terms}</p><div class="banner" style="min-height:180px;margin-bottom:16px">{img({"forex":"market-forex","futures":"market-futures","crypto":"market-crypto","perpetuals":"market-perps"}[slug],title+" market visual",1600,900,lazy=False)}<div class="banner-in"><h2 style="color:#fff">{title}</h2><p style="margin:0">Market-specific rules and terminology, verified fields only.</p></div></div>
+<div class="demo-banner">Firms below are researched from official sources; fields without an official source stay unverified. No firm is ranked here.</div>
 {filters_firms()}<div id="directory-table"></div><p><button class="btn" id="f-more" type="button">Load more</button></p>
 <p class="muted small">Tip: the market filter above is pre-set from the URL when you arrive from a market tab. <a href="challenges.html">Compare fictional demo plans</a> to see the full plan table working.</p>''',"Firms",title)
 simple("challenges.html","Prop firm challenges","Plan-level challenge comparison on a clearly fictional demo dataset.",
- '''<h1>Prop firm challenges</h1><div class="demo-banner"><b>Demo dataset:</b> 100 fictional plans across 30 fictional firms, so every filter, sort and detail drawer can be tested. Real plans replace these only after verification against official terms — no real fees or discounts are claimed here.</div>
+ '''<h1>Prop firm challenges</h1><div class="demo-banner"><b>Researched plans:</b> programmes and list prices from official firm sources, checked 10 Dec 2026. Fields without an official source are labelled unverified. No discounts or affiliate codes are claimed; confirm current terms on the official site. Fictional layout dataset lives only in the <a href="sandbox.html">sandbox</a>.</div>
 <div class="filters"><div class="field"><label for="c-q">Search</label><input id="c-q" type="search" placeholder="Firm or plan"></div>
 <div class="field"><label for="c-market">Market</label><select id="c-market"><option value="">All markets</option><option>Forex/CFD</option><option>Futures</option><option>Crypto</option><option>Perpetuals</option></select></div>
 <div class="field"><label for="c-steps">Steps</label><select id="c-steps"><option value="">Any</option><option value="0">Instant</option><option value="1">1-step</option><option value="2">2-step</option><option value="3">3-step</option></select></div>
@@ -176,7 +195,7 @@ simple("offers.html","Prop firm offers","Verified offers only — currently none
 simple("rankings.html","Rankings & favourites","No fabricated rankings. Favourites are yours, stored locally.",
  '''<h1>Rankings</h1><div class="card empty"><h2>No rankings published yet</h2><p>Sales rankings need tracked sales. Review rankings need verified reviews. Funded Case currently has neither, so there is no leaderboard to show — and no medal table invented to fill the page.</p>
 <p><a class="btn btn-gold" href="methodology.html">Ranking methodology</a> <a class="btn" href="favourites.html">Your favourites</a></p></div>
-<h2 style="margin-top:24px">Recently added profiles</h2><p class="muted">Ordered by actual added date in this build (all 9 Dec 2026). Data verification is still pending for every profile.</p>
+<h2 style="margin-top:24px">Recently added profiles</h2><p class="muted">Researched profiles, ordered by added date. Verification status is shown on each profile.</p>
 <div id="directory-table"></div>''',"Rankings")
 simple("favourites.html","Your favourite firms","Firms you saved in this browser.",
  '''<h1>Your favourite firms</h1><p class="muted">Saved locally in this browser only. There is no global vote count and favourites never affect any ranking.</p><div id="fav-table"></div>''',"Rankings","Favourites")
@@ -427,12 +446,12 @@ simple("demo-portals.html","Demo portals — one-click access","Enter any Funded
  '</div><p class="muted small" style="margin-top:14px">Switch portal or log out from inside any portal. Permissions shown are simulated until the PHP/MySQL backend exists.</p>',
  "Support","Demo portals",noindex=True)
 def portal(path,title,role,nav,body):
-    side="".join(f'<a href="{h}" class="{"active" if i==0 else ""}">{l}</a>' for i,(l,h) in enumerate(nav))
+    side="".join(f'<a href="{h}" class="{"active" if i==0 else ""}">{icon("dot")}<span>{l}</span></a>' for i,(l,h) in enumerate(nav))
     simple(path,title+" (demo)",title+" demo prototype with synthetic data.",
      f'''<div class="demo-banner"><b>{role} demo prototype.</b> Synthetic data only. Permissions are simulated; this is not real authentication and nothing leaves this browser.</div>
 <p id="portal-session"></p><h1>{title}</h1>
 <div class="side-layout"><nav class="side-nav" aria-label="{role} demo">{side}<a href="demo-portals.html">Switch portal</a></nav>
-<div>{body}</div></div>''',"Support",title,noindex=True)
+<div>{body}<div id="portal-enhance" data-portal="{role}"></div></div></div>''',"Support",title,noindex=True)
 kpis=lambda items:'<div class="kpis">'+"".join(f'<div class="kpi"><span class="muted small">{l}</span><b>{v}</b><span class="muted small">{s}</span></div>' for l,v,s in items)+"</div>"
 portal("dashboard.html","Trader dashboard","Trader",
  [("Overview","dashboard.html"),("Saved firms","favourites.html"),("Compare","compare.html"),("My cases","cases.html"),("Journal","tools-journal.html"),("Payout tracker","tools-payout-tracker.html"),("Reviews","reviews.html"),("Matcher","match.html")],
