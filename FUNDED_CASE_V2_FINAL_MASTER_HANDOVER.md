@@ -19,11 +19,11 @@ Data honesty is the defining constraint: the 8 real-brand profiles carry name + 
 | Repository | https://github.com/DreameryTrade/funded-case (existing repo only) |
 | Current client preview (V1, untouched) | https://dreamerytrade.github.io/funded-case/ |
 | V2 local location | `~/workspace/funded-case-v2/` |
-| Feature branch | **PLACEHOLDER — parent agent to fill after push** (`feature/funded-case-v2` intended) |
-| Latest V2 commit SHA | **PLACEHOLDER — parent agent to fill after push** |
-| Base commit (main) | **PLACEHOLDER — parent agent to record verified main HEAD before branching** |
-| Draft PR link | **PLACEHOLDER — parent agent to fill** |
-| V2 preview URL (separate, noindex) | **PLACEHOLDER — parent agent to fill after preview deployment; must not overwrite current site** |
+| Feature branch | `feature/funded-case-v2` (pushed 10 Dec 2026, main untouched) |
+| Latest V2 code commit SHA | `36576acd31f6c0fd99e5e4db89cdf015b0a9af59` (image upload commit; a final docs/noindex commit follows it on the same branch) |
+| Base commit (main) | `844047c8c9fa05df531c06c5caf9bd0e83ae7e8d` (verified main HEAD before branching; main still at this SHA) |
+| Draft PR link | https://github.com/DreameryTrade/funded-case/pull/1 (draft, do not merge without owner approval) |
+| V2 preview URL (separate, noindex) | https://funded-case-v2-preview.vercel.app/ (separate Vercel preview project `funded-case-v2-preview`, deployment `dpl_Gee4yQhim2k2xmnEtmaduqxNgnoY` from branch commit `36576ac`, verified loading; `X-Robots-Tag: noindex, nofollow` via `vercel.json` + `robots.txt` disallow; current client site not overwritten) |
 | Deployment config | Static HTML/CSS/JS, relative paths only (works at `/` and `/funded-case/` subpath, verified). No backend deployed. |
 | Baseline recorded | V1: 19 pages, build.py generator, assets/css/style.css, assets/js/app.js, assets/data/firms.js (8 sample firms), 8 generated JPGs + transparent logo. V1 logo.png SHA-256 `8b65e6e1…`, style.css `97e05a5c…`, app.js `fc0bf3af…` at inspection. |
 
@@ -281,6 +281,6 @@ Staged backend order: directory/CMS/affiliates → user accounts/reviews → cas
 | Images 45–60 target | PARTIAL — 12 photographic images; remainder pre-launch media task |
 | Reviews/offers/payout analytics real data | PENDING — honest empty/demo states only |
 | Backend / production readiness | NOT READY by design — specification in §14, nothing deployed |
-| Push / preview / PR | NEXT — parent agent: feature branch, separate noindex preview, preview screenshots, fill §2 placeholders |
+| Push / preview / PR | DONE — branch pushed, draft PR #1 opened, separate noindex Vercel preview live and verified, §2 placeholders filled |
 
-**Status: DONE (local V2 build) / FIXED (screenshot defects) / BLOCKED (verified data, logos, legal, backend) / NEXT (parent push + preview, owner review, data research).**
+**Status: DONE (V2 build, branch push, draft PR, separate noindex preview) / FIXED (screenshot defects incl. light-theme banner controls) / BLOCKED (verified data, official logos, legal, backend) / NEXT (owner review, data research, client feedback).**
