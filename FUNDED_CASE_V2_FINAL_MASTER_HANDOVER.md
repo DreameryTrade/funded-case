@@ -1,6 +1,6 @@
 # FUNDED CASE V2 — FINAL MASTER HANDOVER
 
-Prepared 10 December 2026 (Asia/Dubai). Local build only — nothing in this document claims a live V2 deployment. The current client-facing V1 site was not modified.
+Prepared 10 December 2026 (Asia/Dubai), updated for V2.1/V2.2 corrections. Branch feature/funded-case-v2, draft PR #1, separate noindex preview https://funded-case-v2-preview.vercel.app/ (parent to verify preview matches final SHA after push). Latest SHA: PLACEHOLDER — parent fills after push. Current client-facing V1 site (main) not modified, no merge without owner approval. Referenced screencapture PDFs (22_43_41 / 22_44_00) were not found in workspace; design screenshots supplied as images were viewed and used.
 
 ## 1. Executive summary
 
@@ -20,7 +20,7 @@ Data honesty is the defining constraint: the 8 real-brand profiles carry name + 
 | Current client preview (V1, untouched) | https://dreamerytrade.github.io/funded-case/ |
 | V2 local location | `~/workspace/funded-case-v2/` |
 | Feature branch | `feature/funded-case-v2` (pushed 10 Dec 2026, main untouched) |
-| Latest V2 code commit SHA | `36576acd31f6c0fd99e5e4db89cdf015b0a9af59` (image upload commit; a final docs/noindex commit follows it on the same branch) |
+| Latest V2.2 commit SHA | PLACEHOLDER — parent fills after push (checkpoint before V2.1/V2.2: d5965b7918ded7b894558f3f997900803bb9f815) |
 | Base commit (main) | `844047c8c9fa05df531c06c5caf9bd0e83ae7e8d` (verified main HEAD before branching; main still at this SHA) |
 | Draft PR link | https://github.com/DreameryTrade/funded-case/pull/1 (draft, do not merge without owner approval) |
 | V2 preview URL (separate, noindex) | https://funded-case-v2-preview.vercel.app/ (separate Vercel preview project `funded-case-v2-preview`, deployment `dpl_Gee4yQhim2k2xmnEtmaduqxNgnoY` from branch commit `36576ac`, verified loading; `X-Robots-Tag: noindex, nofollow` via `vercel.json` + `robots.txt` disallow; current client site not overwritten) |
@@ -284,3 +284,46 @@ Staged backend order: directory/CMS/affiliates → user accounts/reviews → cas
 | Push / preview / PR | DONE — branch pushed, draft PR #1 opened, separate noindex Vercel preview live and verified, §2 placeholders filled |
 
 **Status: DONE (V2 build, branch push, draft PR, separate noindex preview) / FIXED (screenshot defects incl. light-theme banner controls) / BLOCKED (verified data, official logos, legal, backend) / NEXT (owner review, data research, client feedback).**
+
+
+## 16. V2.1 / V2.2 corrections (10 Dec 2026, supersedes outdated statements above)
+
+### Design
+- Palette: Midnight #0D1018, Obsidian #14141A, surface #1B1D25, elevated #252833, royal-blue ambience #182442 (supporting only), bronze #946128, champagne #E8C778, gold #D4AF37, highlight #F8E3A6, pearl #FAF8F4. Animated champagne/royal ambient gradients, glass sticky header, liquid-gold primary buttons (#A87824→#D4AF37→#F6D98A→#FFF0B8), hover lift/glow, reduced-motion respected.
+- Homepage: centered eyebrow/headline “Find. Compare. Trade with Clarity.”, gold CTA “Explore Prop Firms”, segmented Forex/Futures/Crypto/Perps selector, honest trust stats (30 researched firms, 0 verified reviews/offers), slim wide campaign banner (campaign-banner-wide.webp 1920×549, faces not cropped), marketplace tabs/table high on page, compact logo offer tiles (no invented discounts), developer wording removed.
+- Header: compact glass, SVG icon buttons (search/theme sun/menu, aria labels, 44px mobile targets), two-level nav, mega menu. Footer + mobile bottom nav with SVG icons, gold active indicator, safe-area.
+- Animated theme switch: View Transition circular reveal where supported + 450ms CSS surface transition fallback, persisted localStorage, no FOUC (pre-paint script), reduced-motion immediate.
+- Ticker: EUR/USD, GBP/USD, USD/JPY, AUD/USD, USD/CAD, USD/CHF, NZD/USD, XAU/USD, XAG/USD, BTC/USD, ETH/USD strip, seamless loop, pause on hover/focus. **Data integrity: no authorised live feed connected — clearly labelled “DEMO SNAPSHOT — no live feed connected”, prices shown as unavailable (—), never invented/stale-as-live.** Production: PHP backend layer with licensed provider, attribution, delayed/stale/closed states; no purchases/agreements or secret keys without owner approval.
+- Mobile: firm marketplace cards under 640px (same data layer), min-width:0/minmax fluid grids, 16px inputs, aspect-ratio card images, object-fit cover photos / contain logos, no global overflow-x:hidden. Overflow diagnostics: 8 pages × 19 widths (320–2560) PASS, scrollWidth = viewport.
+
+### Data + official logos
+- **30 active firms researched** from official sites/help centres, checked 2026-12-10; 77 programmes → 267 REAL_PLANS rows in marketplace/challenges/matcher/profile. Full per-firm register, sources, discrepancies: `research/firms.md`. Coverage: markets 30/30, max allocation 24/30, platforms 17/30, assets 14/30, years 10/30, HQ 4/30. Unknown = unverified, never invented; ratings/reviews/discounts/affiliate codes = none recorded.
+- **27/30 authentic logos** in `assets/logos/` downloaded from official sites (source URLs in research/firms.md): alpha-capital.svg, aquafunded.png, audacity-capital.webp, blue-guardian.png, blueberry-funded.png, brightfunded.png, bulenox.svg, city-traders-imperium.png, e8-markets.png, elite-trader-funding.ico, for-traders.svg, ftmo.png, funded-trading-plus.ico, fundednext.png, funderpro.webp, goat-funded-trader.webp, instant-funding.png, lark-funding.png, lucid-trading.png, maven.png, my-funded-futures.png, take-profit-trader.svg, the-trading-pit.svg, the5ers.svg, topstep.webp, tradeday.webp, tradeify.png. Missing (bot-blocked, monogram fallback): Funding Pips, Apex Trader Funding, Hola Prime. White logos sit on white logo tiles for legibility; Blue Guardian logo is official seasonal icon currently served; Tradeify/Blueberry icons small.
+- Excluded: SeacrestFunded (parked/for sale, removed), Funded Engineer (parked), DNA Funded (unverifiable). Fictional fixtures (30/100) remain sandbox/demo-labelled only, never merged with real plans.
+
+### Images
+- **48 WebP total** (12 existing + 36 new generated, target 45–60 met): about.webp, affiliate-program.webp, campaign-banner-offers.webp, campaign-banner-wide.webp, challenge-explained.webp, claim-support.webp, company-team.webp, demo-account.webp, ea-trading.webp, education-journaling.webp, education-psychology.webp, education-risk-management.webp, education-strategy.webp, firms.webp, for-firms.webp, guide-compare.webp, guide-payout.webp, guide-rules.webp, hero.webp, instant-funding.webp, loyalty-program.webp, market-crypto-detail.webp, market-crypto.webp, market-forex-sessions.webp, market-forex.webp, market-futures-detail.webp, market-futures.webp, market-perps-detail.webp, market-perps.webp, newsletter-promo.webp, partner-office.webp, partner-program.webp, payout-methods.webp, payout-support.webp, payout.webp, referral-program.webp, resolution-centre.webp, resolution-support.webp, strategy-breakout.webp, strategy-news-trading.webp, strategy-scalping.webp, strategy-swing.webp, tools-calendar.webp, tools-compounding.webp, tools-drawdown.webp, tools-position-size.webp, tools.webp, weekend-holding.webp. Inventories: research/images.md + research/images-batch1..8.md (dimensions/sizes/purpose). Cinematic black/champagne-gold, no readable text/logos, generated people never presented as customers/executives/verified traders. Wired into homepage banner/newsletter, market hubs, internal page banners, offers, tools, categories, partner/company/support pages.
+
+### Portals
+- All 5 portals upgraded: sidebar nav with icons, KPIs, searchable/filterable demo case table, settings/forms persisting in localStorage. Admin/Super Admin homepage announcement form publishes to public announcement bar (verified by interaction test); Super Admin role toggles persist; Trader preferences persist; Partner reply draft persists; case actions log + disable. One-click demo, demo labels, browser-local ≠ real security.
+
+### Testing (actual results, local)
+```bash
+python3 build.py                 # 86 unique pages
+python3 tests/check_links.py     # Pages: 86 Links/assets: 7,754 Errors: 0
+node tests/unit.test.js          # 26 passed, 0 failed
+node tests/interactions.js       # 191 passed, 0 failed (nav/mega, search, filters/sort/load-more, tabs, profile/fav/compare max-4, challenges/drawer/detail, offers, all calculators valid+invalid, journal add/delete, payout tracker, cases submit/track, auth create/sign-out, 5 portals enter/filter/actions/logout, admin announcement→homepage, theme, mobile nav/search, keyboard Escape, console errors per page)
+node tests/screenshots.js        # 38 screenshots, smoke 7/7, errors 0
+node tests/overflow.js           # PASS no horizontal overflow: 8 pages x 19 widths (320,344,360,375,390,393,414,430,480,600,768,820,1024,1280,1366,1440,1536,1920,2560)
+```
+- Bugs found by interaction suite and fixed: mega menu self-close on SVG icon click, calculator hyphen→camelCase kind mapping (8 tools), journal delete missing, demo sign-out missing, mobile portal table overflow, light-theme banner contrast (earlier).
+- Lighthouse 13.8.0 actual (mobile emulation, local): index Perf 97 / A11y 90 / BP 96 / SEO 66 (LCP 2.6s CLS 0); firms 81/94/100/66 (LCP 5.1s CLS 0.041); firm profile 54/89/100/66 (LCP 6.2s CLS 0.728 — worst issue; min-height reservation added after measurement, re-measure after deploy). SEO 66 = noindex preview (expected). Targets desktop 90+/mobile 85+/a11y 95+ NOT met on firms/profile — reported honestly.
+- Firefox/WebKit: not available (executables missing; playwright install crashes extractZip TypeError on Node 24) — no coverage claimed. Real devices: not tested.
+
+### Screenshots
+- Before: `screenshots-before/` (38 PNGs, V2 pre-correction).
+- After: `screenshots/` (65 PNGs) incl. full-page homepage 360/390/414/768/1440/1920 dark+light (home-full-*), 20 templates desktop+mobile dark, 5 portals, mega-menu + mobile-menu interaction states. Visual PDF: FUNDED_CASE_V2_FINAL_VISUAL_REPORT.pdf (draft from these screenshots; parent regenerates/verifies against deployed SHA).
+
+### Remaining / honest assessment
+- Commercial demo: DONE locally pending parent push/preview verification. Production: NOT READY — PHP/MySQL cPanel backend (auth/MFA, evidence storage, email, audit, backups), legal approval, licensed ticker/calendar feeds, verified reviews/offers pipelines, domain/analytics/SEO, Lighthouse/a11y/cross-browser/real-device audits, 3 missing logos, HQ for 26 firms, price gaps/discrepancies listed in research/firms.md.
+- Live V1 sample-score exposure: owner decision still pending; V2 removes it, main untouched.
