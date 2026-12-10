@@ -1,60 +1,40 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prop Firm Reviews — Funded Case</title><meta name="description" content="Read trader reviews, see how verification works, and submit your own review.">
-<link rel="icon" href="assets/logo.jpg">
-<link rel="stylesheet" href="assets/css/style.css"></head>
-<body data-page="reviews">
-<header class="site"><div class="container header-in">
-<a class="logo" href="index.html" aria-label="Funded Case home"><img src="assets/logo.png" alt="Funded Case — Prop Firm Reviews | Buy Prop Firm Accounts"></a>
-<nav class="main" id="main-nav"><a href="index.html" class="">Home</a><a href="firms.html" class="">Find Prop Firms</a><a href="compare.html" class="">Compare</a><a href="reviews.html" class="active">Reviews</a><a href="cases.html" class="">Payout Cases</a><a href="tools.html" class="">Trader Tools</a><a href="guides.html" class="">Guides</a><a href="for-firms.html" class="">For Prop Firms</a><a href="about.html" class="">About</a></nav>
-<div class="header-actions">
-<button class="icon-btn" onclick="FC.openSearch()" aria-label="Search">&#8981;</button>
-<button class="icon-btn menu-btn" id="menu-btn" aria-label="Menu">&#9776;</button>
-<span class="auth-area"></span>
-</div></div></header>
-<div class="search-overlay" id="search-overlay"><div class="box">
-<input id="global-search" type="text" placeholder="Search firms, guides, tools…" oninput="FC.runSearch(this.value)">
-<div class="search-results" id="search-results"></div>
-<button class="btn btn-ghost" style="margin-top:14px" onclick="FC.closeSearch()">Close</button>
+<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prop firm reviews — Funded Case</title><meta name="description" content="Verified reviews only — currently none collected.">
+
+<link rel="icon" href="assets/logo.jpg"><link rel="stylesheet" href="assets/css/style.css">
+<script>try{var t=localStorage.getItem("fc2_theme");if(t)document.documentElement.dataset.theme=JSON.parse(t)}catch(e){}</script>
+</head><body><header class="site"><div class="wrap upper">
+<a class="logo" href="index.html" aria-label="Funded Case home"><img class="logo-dark" src="assets/logo-dark.png" alt="FundedCase — Prop Firm Reviews | Buy Prop Firm Accounts" width="1824" height="412"><img class="logo-light" src="assets/logo.png" alt="" width="1824" height="412"></a>
+<div class="gsearch"><input id="global-search" type="search" placeholder="Search firms, tools, guides…" aria-label="Search Funded Case"><div class="search-results" id="search-results"></div></div>
+<nav class="market-sel" aria-label="Market"><a href="forex.html">Forex</a><a href="futures.html">Futures</a><a href="crypto.html">Crypto</a><a href="perpetuals.html">Perps</a></nav>
+<button class="icon-btn" id="search-btn" type="button" aria-label="Open search">Search</button>
+<button class="icon-btn" id="theme-toggle" type="button">Light</button>
+<button class="btn btn-signin" type="button" data-auth>Sign in</button>
+<button class="btn btn-gold" type="button" data-auth>Create demo account</button>
+<button class="icon-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="mega">Menu</button>
+</div><div class="lower"><div class="wrap lower-in"><a href="index.html" class="">Home</a><a href="firms.html" class="">Firms</a><a href="offers.html" class="">Offers</a><a href="challenges.html" class="">Challenges</a><a href="rankings.html" class="">Rankings</a><a href="tools.html" class="">Tools</a><a href="reviews.html" class="active">Reviews</a><a href="rules.html" class="">Rules</a><a href="spreads.html" class="">Spreads</a><a href="payouts.html" class="">Payouts</a><a href="cases.html" class="">Cases</a><a href="demo-portals.html">Demo portals</a></div></div>
+<div class="mega" id="mega"><div class="wrap mega-grid"><div><h4>Discover</h4><a href="firms.html">All firms</a><a href="challenges.html">Challenges</a><a href="offers.html">Offers</a><a href="compare.html">Compare</a><a href="match.html">Matcher</a><a href="categories.html">Categories</a><a href="favourites.html">Favourites</a></div><div><h4>Tools</h4><a href="tools.html">Tools hub</a><a href="tools-drawdown.html">Drawdown calculator</a><a href="tools-position-size.html">Position size</a><a href="tools-margin.html">Margin calculator</a><a href="tools-journal.html">Journal</a><a href="tools-payout-tracker.html">Payout tracker</a></div><div><h4>Insights</h4><a href="insights.html">Insights hub</a><a href="guides.html">Guides</a><a href="methodology.html">Methodology</a><a href="rules.html">Rules matrix</a><a href="spreads.html">Spreads</a><a href="payouts.html">Payouts</a></div><div><h4>Support</h4><a href="cases.html">Payout case support</a><a href="faq.html">Help / FAQ</a><a href="how-it-works.html">How it works</a><a href="corrections.html">Corrections & appeals</a><a href="contact.html">Contact (demo)</a><a href="demo-portals.html">Demo portals</a></div><div><h4>Business</h4><a href="for-firms.html">For firms</a><a href="claim.html">Claim your listing (demo)</a><a href="partnership.html">Partnership enquiry (demo)</a><a href="listing-standards.html">Listing standards</a><a href="review-standards.html">Review standards</a></div></div></div></header><div class="wrap crumbs"><a href="index.html">Home</a> / Prop firm reviews</div><main><section class="section"><div class="wrap"><h1>Reviews</h1><div class="card empty"><h2>No verified reviews yet</h2><p>Rating distributions, dimension scores (trading conditions, customer care, payout process) and review counts appear only when real, eligible reviews exist. V1 illustrative scores and counts attached to real firms were removed in V2.</p></div>
+<h2 style="margin-top:24px">How reviews will work</h2><div class="grid g3">
+<div class="card"><h3>Verified experience</h3><p class="muted small">Reviewers confirm a real evaluation or funded account. Verification status is shown on every review; unverified text is never averaged into a score.</p></div>
+<div class="card"><h3>Dimensions, not vibes</h3><p class="muted small">Trading conditions, customer care, platform usability and payout process are scored separately, with count thresholds before any average is displayed.</p></div>
+<div class="card"><h3>Right of reply</h3><p class="muted small">Firms can respond publicly. They cannot edit, remove or pay to remove a legitimate review. See <a href="review-standards.html">review standards</a>.</p></div></div>
+<h2 style="margin-top:24px">Submit a review (demo)</h2><div class="demo-banner">Demo form. Nothing is sent or published. Do not enter real account credentials or personal documents.</div>
+<form data-demo-form="Demo only: your review was not sent or published. Production reviews require verified-experience checks and moderation.">
+<div class="filters"><div class="field"><label for="r-firm">Firm</label><input id="r-firm" required placeholder="Firm name"></div>
+<div class="field"><label for="r-rating">Overall (1–5)</label><select id="r-rating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div>
+<div class="field"><label for="r-text">Your experience</label><textarea id="r-text" required rows="3" placeholder="What happened, with dates"></textarea></div>
+<button class="btn btn-gold" type="submit">Submit demo review</button></div><div data-form-out></div></form></div></section></main><footer class="site"><div class="wrap foot-grid">
+<div><div class="wordmark">Funded<span>Case</span></div><p class="muted small">Find. Compare. Trade. Get Supported.<br>Independent prop firm discovery, comparison and payout-case support. Commercial partnerships never buy a better rating.</p><p><span class="badge amber">Demo build — sample/fictional data labelled</span></p></div>
+<div><h4>Explore</h4><a href="firms.html">All firms</a><a href="challenges.html">Challenges</a><a href="compare.html">Compare</a><a href="categories.html">Categories</a><a href="match.html">Matcher</a></div><div><h4>Offers & rankings</h4><a href="offers.html">Offers</a><a href="rankings.html">Rankings</a><a href="favourites.html">Favourites</a><a href="reviews.html">Reviews</a></div><div><h4>Payouts & cases</h4><a href="payouts.html">Payouts</a><a href="cases.html">Case support</a><a href="rules.html">Rules</a><a href="spreads.html">Spreads</a></div><div><h4>Tools & insights</h4><a href="tools.html">Tools</a><a href="insights.html">Insights</a><a href="guides.html">Guides</a><a href="methodology.html">Methodology</a></div><div><h4>Company & business</h4><a href="about.html">About</a><a href="how-it-works.html">How it works</a><a href="for-firms.html">For firms</a><a href="demo-portals.html">Demo portals</a><a href="sitemap.html">Sitemap</a></div></div>
+<div class="wrap foot-bottom"><span>© 2026 Funded Case (demo build). Not a regulator, law firm or payment processor. Payouts are never guaranteed.</span>
+<span><a href="legal/privacy.html">Privacy</a> · <a href="legal/terms.html">Terms</a> · <a href="legal/affiliate-disclosure.html">Affiliate disclosure</a> · <a href="cookies.html">Cookies</a> · <a href="accessibility.html">Accessibility</a></span></div></footer>
+<nav class="bottom-nav" aria-label="Mobile"><a href="index.html">Home</a><a href="firms.html">Explore</a><a href="compare.html">Compare</a><a href="cases.html">Cases</a><a href="demo-portals.html">Account</a></nav>
+<div class="drawer" id="plan-drawer" aria-label="Plan details"></div>
+<div class="modal-back" id="auth-modal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+<h2 id="auth-title">Create a demo account</h2><p class="muted">Demo only. Nothing is sent to a server and no real password is collected. Your demo name is stored in this browser so portal prototypes can greet you.</p>
+<form id="auth-form"><div class="field"><label for="auth-name">Display name</label><input id="auth-name" required autocomplete="name" placeholder="e.g. Alex Trader"></div>
+<p><button class="btn btn-gold btn-block" type="submit">Create demo account</button></p></form>
+<p class="small muted">Prefer one click? <a href="demo-portals.html">Open the demo portal picker</a> — Trader, Partner, Support, Admin and Super Admin, no password.</p>
 </div></div>
-
-<section class="page-head"><div class="container"><h1>Reviews</h1><p>Real experiences matter. Reviews are labelled by verification status, and firms get a right of reply. Negative reviews are never removed just because a firm objects.</p></div></section>
-<section class="section"><div class="container"><div class="grid g2" style="align-items:start">
-<div class="form reveal in"><h2>Write a review</h2><p style="color:var(--muted);font-size:14px">Never include account passwords, card details or identity documents.</p>
-<form onsubmit="FC.submitReview(event)">
-<label for="rev-firm">Firm</label><select id="rev-firm" data-firms><option value="">Choose a firm…</option></select>
-<label for="rev-rel">Your relationship</label><select id="rev-rel"><option>Challenge purchased</option><option>Funded account</option><option>Evaluation only</option><option>Other</option></select>
-<div class="form-row"><div><label for="rev-overall">Overall rating (1–5)</label><select id="rev-overall"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div>
-<div><label for="rev-clarity">Rule clarity (1–5)</label><select id="rev-clarity"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div></div>
-<div class="form-row"><div><label for="rev-support">Customer support (1–5)</label><select id="rev-support"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div>
-<div><label for="rev-payout">Payout experience (1–5)</label><select id="rev-payout"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div></div>
-<label for="rev-text">Your review</label><textarea id="rev-text" placeholder="What happened? Be specific and factual — dates, amounts and what the firm said help other traders."></textarea>
-<label for="rev-name">Display name</label><input id="rev-name" type="text" placeholder="Anonymous trader">
-<label class="check"><input id="rev-evidence" type="checkbox"> I can provide evidence (redacted receipt or dashboard screenshot) if asked — verification never requires publishing sensitive account information.</label>
-<button class="btn btn-gold" type="submit" style="width:100%;margin-top:20px">Submit review</button></form></div>
-<div><div class="filters reveal in" style="margin-bottom:16px"><label for="rev-filter">Show reviews for</label><select id="rev-filter" data-firms onchange="renderReviews()"><option value="all">All firms</option></select></div>
-<div id="reviews-list" class="grid" style="grid-template-columns:1fr"></div></div>
-</div>
-<div class="card" style="margin-top:24px"><h3>How verification works</h3><p><b>Verified Experience</b> — purchase or customer relationship checked with proportionate evidence. <b>Evidence Submitted — Review Pending</b> — evidence received, check in progress. <b>Unverified Review</b> — no evidence checked yet. Verification is risk-based; we store only what is needed, restrict access and never publish your documents.</p></div>
-</div></section>
-
-<footer><div class="container"><div class="cols">
-<div><a class="logo-text" href="index.html">Funded<span>Case</span></a>
-<p style="margin-top:14px;font-size:14px">Find. Compare. Trade. Get Supported. The independent transparency and support platform for the prop trading industry.</p>
-<p style="margin-top:12px;font-size:13px">Funded Case is an independent information and case-facilitation platform. It is not a regulator, court, payment processor, law firm or guarantor of payouts.</p></div>
-<div><h4>Explore</h4><a href="firms.html">All Prop Firms</a><a href="firms.html?sort=score">Top Rated Firms</a><a href="compare.html">Compare Firms</a><a href="reviews.html">Reviews</a><a href="match.html">AI Firm Match</a></div>
-<div><h4>Trader Support</h4><a href="cases.html">Submit a Case</a><a href="cases.html#track">Track a Case</a><a href="cases.html">How Case Support Works</a><a href="reviews.html">Review Guidelines</a><a href="about.html">Safety &amp; Verification</a></div>
-<div><h4>Tools</h4><a href="tools.html">Drawdown Calculator</a><a href="tools.html">Profit Split Calculator</a><a href="tools.html">Position Size Calculator</a><a href="tools.html#journal">Trading Journal</a><a href="tools.html#payouts">Payout Tracker</a></div>
-<div><h4>Company</h4><a href="about.html">About Funded Case</a><a href="contact.html">Contact</a><a href="legal/editorial-policy.html">Editorial Policy</a><a href="legal/affiliate-disclosure.html">Affiliate Disclosure</a><a href="legal/privacy.html">Privacy Policy</a><a href="legal/terms.html">Terms of Use</a><a href="legal/complaints-policy.html">Complaints Policy</a></div>
-</div><div class="foot-bottom"><span>© 2026 Funded Case. All rights reserved.</span><span>Sample firm data — verify on official sites. Trading involves risk.</span></div></div></footer>
-<div class="modal-back" id="auth-modal"><div class="modal">
-<h3 id="auth-title">Welcome back</h3><p style="color:var(--muted);font-size:14px">Demo account — stored only in your browser for this demo build.</p>
-<form onsubmit="FC.submitAuth(event)"><label for="auth-name">Your name</label><input id="auth-name" type="text" required placeholder="e.g. Alex Trader">
-<label for="auth-email">Email</label><input id="auth-email" type="email" required placeholder="you@example.com">
-<label for="auth-pass">Password</label><input id="auth-pass" type="password" required minlength="6" placeholder="At least 6 characters">
-<button class="btn btn-gold" id="auth-submit" type="submit" style="width:100%;margin-top:20px">Sign in</button></form>
-<button class="btn btn-ghost" style="width:100%;margin-top:10px" onclick="FC.closeAuth()">Cancel</button></div></div>
-<div class="tray" id="tray"></div>
-<script src="assets/data/firms.js"></script>
-<script src="assets/js/app.js"></script>
-</body></html>
+<script src="assets/js/data.js"></script><script src="assets/js/app.js"></script></body></html>
