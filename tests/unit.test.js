@@ -1,0 +1,33 @@
+/* Unit tests: calculators + data integrity. Run: node tests/unit.test.js */
+const assert=require("assert");
+const {CALC}=require("../assets/js/app.js");
+let pass=0,fail=0;
+function t(name,fn){try{fn();pass++;console.log("PASS",name)}catch(e){fail++;console.log("FAIL",name,"-",e.message)}}
+t("drawdown basic",()=>{const r=CALC.drawdown({balance:50000,dailyPct:5,maxPct:10});assert.strictEqual(r.dailyFloor,47500);assert.strictEqual(r.maxFloor,45000)});
+t("drawdown zero pct",()=>{const r=CALC.drawdown({balance:10000,dailyPct:0,maxPct:0});assert.strictEqual(r.dailyFloor,10000)});
+t("drawdown negative balance rejected",()=>assert.ok(CALC.drawdown({balance:-1,dailyPct:5,maxPct:10}).error));
+t("drawdown >100 pct rejected",()=>assert.ok(CALC.drawdown({balance:1000,dailyPct:101,maxPct:10}).error));
+t("profit split",()=>{const r=CALC.profitSplit({profit:4000,splitPct:80,fees:100});assert.strictEqual(r.yours,3200);assert.strictEqual(r.net,3100)});
+t("profit split 100%",()=>assert.strictEqual(CALC.profitSplit({profit:100,splitPct:100}).yours,100));
+t("profit split invalid",()=>assert.ok(CALC.profitSplit({profit:-5,splitPct:80}).error));
+t("challenge fee",()=>assert.strictEqual(CALC.challengeFee({fee:299,resets:1,resetFee:179,activation:0,addons:0}).total,478));
+t("challenge fee fractional resets rejected",()=>assert.ok(CALC.challengeFee({fee:100,resets:1.5,resetFee:50}).error));
+t("position size",()=>assert.strictEqual(CALC.positionSize({riskAmount:250,stopUnits:25,valuePerUnit:10}).units,1));
+t("position size zero value rejected (never assume pip value)",()=>assert.ok(CALC.positionSize({riskAmount:250,stopUnits:25,valuePerUnit:0}).error));
+t("margin",()=>assert.ok(Math.abs(CALC.margin({notional:100000,leverage:30}).margin-3333.333)<0.01));
+t("margin zero leverage rejected",()=>assert.ok(CALC.margin({notional:1000,leverage:0}).error));
+t("risk reward",()=>{const r=CALC.riskReward({risk:100,reward:250});assert.strictEqual(r.ratio,2.5);assert.ok(Math.abs(r.breakEvenWinRate-28.571)<0.01)});
+t("compounding",()=>assert.ok(Math.abs(CALC.compounding({start:10000,ratePct:2,periods:12}).end-12682.42)<0.1));
+t("compounding -100% rejected",()=>assert.ok(CALC.compounding({start:100,ratePct:-100,periods:3}).error));
+t("challenge planner",()=>{const r=CALC.challengePlanner({size:50000,targetPct:8,days:20});assert.strictEqual(r.totalTarget,4000);assert.strictEqual(r.perDay,200)});
+t("planner zero days rejected",()=>assert.ok(CALC.challengePlanner({size:50000,targetPct:8,days:0}).error));
+t("rule checker within",()=>assert.strictEqual(CALC.ruleChecker({balance:50000,dailyUsedPct:2,plannedRiskPct:1,dailyLimitPct:5}).withinLimit,true));
+t("rule checker exceeds",()=>assert.strictEqual(CALC.ruleChecker({balance:50000,dailyUsedPct:4,plannedRiskPct:2,dailyLimitPct:5}).withinLimit,false));
+t("decimal inputs",()=>assert.ok(Math.abs(CALC.profitSplit({profit:1234.56,splitPct:87.5}).yours-1080.24)<0.01));
+t("pip value",()=>assert.strictEqual(CALC.pipValue({tickValue:1,ticksPerPip:10}).pipValuePerLot,10));
+t("lot size",()=>assert.strictEqual(CALC.lotSize({riskAmount:250,stopPips:25,pipValue:10}).lots,1));
+t("pnl net",()=>assert.strictEqual(CALC.pnl({lots:1,pips:40,pipValue:10,costs:15}).net,385));
+t("pnl loss",()=>assert.strictEqual(CALC.pnl({lots:2,pips:-10,pipValue:10,costs:0}).gross,-200));
+t("growth",()=>assert.ok(Math.abs(CALC.growth({start:10000,monthlyPct:3,months:12}).end-14257.61)<0.1));
+console.log(`\nUnit tests: ${pass} passed, ${fail} failed`);
+process.exit(fail?1:0);
