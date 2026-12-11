@@ -4,7 +4,7 @@ Prepared 10 December 2026 (Asia/Dubai), updated for V2.1/V2.2 corrections. Branc
 
 ## V1+V2 design-merge polish round (2026-12-11, local, parent to push/deploy)
 
-Owner feedback: V1 was also good — merge both properly, more unique/modern, clean spacing, fully functional, commercial. Latest SHA after this round: PLACEHOLDER — parent fills after push (previous deployed HEAD eedbdcfb2322c20e07c3dc707cd544a6f300cf94).
+Owner feedback: V1 was also good — merge both properly, more unique/modern, clean spacing, fully functional, commercial. Latest SHA after this round: 19740dcf3696685a440eada5c407f6cf20462ace deployed to preview and verified (final handover-docs commit follows)
 
 Merged from V1: clean air/spacing (1320px wrap, 44px sections, 22px card padding, 18px radius), pearl-white light elegance with white glass header, big readable firm cards, pill CTAs everywhere (dark View profile / liquid-gold Get funded / outline Compare+Save, exactly the V1 hierarchy), liquid gold, simplicity.
 Kept from V2.2: cinematic dark midnight/champagne/royal-blue, marketplace density, 30 researched firms/267 programmes, 27/30 authentic logos, ticker (demo-labelled), portals, tools, Resolution Centre, all functionality. 86 pages unchanged.
@@ -349,3 +349,8 @@ node tests/overflow.js           # PASS no horizontal overflow: 8 pages x 19 wid
 ### Remaining / honest assessment
 - Commercial demo: DONE locally pending parent push/preview verification. Production: NOT READY — PHP/MySQL cPanel backend (auth/MFA, evidence storage, email, audit, backups), legal approval, licensed ticker/calendar feeds, verified reviews/offers pipelines, domain/analytics/SEO, Lighthouse/a11y/cross-browser/real-device audits, 3 missing logos, HQ for 26 firms, price gaps/discrepancies listed in research/firms.md.
 - Live V1 sample-score exposure: owner decision still pending; V2 removes it, main untouched.
+
+
+## Deployment consistency correction (11 Dec 2026)
+
+Preview was serving eedbdcf while merge batches landed on the branch; intermediate batches were never deployed as finished site. All batches + images (48 WebP) + logos (27) completed, branch tree verified identical to local build (CSS/JS/HTML diff clean), preview redeployed from 19740dcf3696685a440eada5c407f6cf20462ace and verified loading. Backup checkpoint branch: backup/v22-pdf-design-eedbdcf (contains eedbdcf PDF-design ancestor + merge build). Main/client V1 untouched at 844047c8.
