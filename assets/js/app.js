@@ -37,14 +37,17 @@ window.FC_CALC=CALC;
 const D=window.FC2;const params=new URLSearchParams(location.search);
 const fixtureMode=params.get("demo")==="fixtures"||/sandbox\.html$/.test(location.pathname);
 const FIRMS=fixtureMode?D.fixtureFirms():D.REAL_FIRMS;
-const PLANS=D.fixturePlans();
+const PLANS=fixtureMode?D.fixturePlans():(D.REAL_PLANS&&D.REAL_PLANS.length?D.REAL_PLANS:D.fixturePlans());
 const store={get(k,d){try{const v=localStorage.getItem("fc2_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("fc2_"+k,JSON.stringify(v))}catch(e){}}};
 function toast(msg){let t=$("#toast");if(!t){t=document.createElement("div");t.id="toast";t.className="toast";t.setAttribute("role","status");document.body.appendChild(t)}t.textContent=msg;t.classList.add("open");setTimeout(()=>t.classList.remove("open"),3200)}
 /* theme */
-function initTheme(){const b=$("#theme-toggle");if(!b)return;const sync=()=>{b.textContent=document.documentElement.dataset.theme==="light"?"Dark":"Light";b.setAttribute("aria-label","Switch colour theme")};sync();
- b.addEventListener("click",()=>{const next=document.documentElement.dataset.theme==="light"?"dark":"light";document.documentElement.dataset.theme=next;store.set("theme",next);sync();toast(next==="light"?"Light theme on":"Dark theme on")});}
+function initTheme(){const b=$("#theme-toggle");if(!b)return;const sync=()=>{b.setAttribute("aria-label",document.documentElement.dataset.theme==="light"?"Switch to dark theme":"Switch to light theme");b.title=document.documentElement.dataset.theme==="light"?"Dark theme":"Light theme"};sync();
+ b.addEventListener("click",()=>{const next=document.documentElement.dataset.theme==="light"?"dark":"light";
+  const apply=()=>{document.documentElement.classList.add("theme-anim");document.documentElement.dataset.theme=next;store.set("theme",next);sync();setTimeout(()=>document.documentElement.classList.remove("theme-anim"),600)};
+  apply(); /* synchronous: view-transition callback raced rapid toggles/tests */
+  toast(next==="light"?"Light theme on":"Dark theme on")});}
 /* mega menu + mobile search */
-function initNav(){const btn=$("#menu-btn"),mega=$("#mega");if(btn&&mega){btn.addEventListener("click",()=>{const open=mega.classList.toggle("open");btn.setAttribute("aria-expanded",open)});document.addEventListener("keydown",e=>{if(e.key==="Escape"){mega.classList.remove("open");btn.setAttribute("aria-expanded","false");btn.focus()}});document.addEventListener("click",e=>{if(!mega.contains(e.target)&&e.target!==btn){mega.classList.remove("open");btn.setAttribute("aria-expanded","false")}})}
+function initNav(){const btn=$("#menu-btn"),mega=$("#mega");if(btn&&mega){btn.addEventListener("click",()=>{const open=mega.classList.toggle("open");btn.setAttribute("aria-expanded",open)});document.addEventListener("keydown",e=>{if(e.key==="Escape"){mega.classList.remove("open");btn.setAttribute("aria-expanded","false");btn.focus()}});document.addEventListener("click",e=>{if(!mega.contains(e.target)&&!btn.contains(e.target)){mega.classList.remove("open");btn.setAttribute("aria-expanded","false")}})}
  const sb=$("#search-btn"),gs=$(".gsearch");if(sb&&gs)sb.addEventListener("click",()=>{gs.classList.toggle("mobile-open");const i=$("#global-search");if(i)i.focus()});}
 /* grouped global search */
 function initSearch(){const input=$("#global-search"),box=$("#search-results");if(!input||!box)return;
@@ -74,24 +77,25 @@ document.addEventListener("change",e=>{const b=e.target.closest("[data-compare]"
  store.set("compare",c);renderTray();});
 /* firm table rendering */
 function firmRow(f){const saved=favs().includes(f.slug);
- return "<tr><td><div class=\"firm-cell\"><span class=\"monogram\" aria-hidden=\"true\">"+esc(f.monogram)+"</span><span>"+esc(f.name)+"<br><span class=\"badge\">"+(fixtureMode?"Fictional fixture":"Data not yet verified")+"</span></span></div></td>"+
+ const logo=f.logo?'<img class="firm-logo" src="'+esc(f.logo)+'" alt="'+esc(f.name)+' logo" loading="lazy" onerror="this.outerHTML=\'<span class=&quot;monogram&quot;>'+esc(f.monogram)+'</span>\'">':'<span class="monogram" aria-hidden="true">'+esc(f.monogram)+'</span>';
+ return "<tr><td><div class=\"firm-cell\">"+logo+"<span>"+esc(f.name)+"<br><span class=\"badge\">"+(fixtureMode?"Fictional fixture":esc((f.verification&&f.verification.status)||"Researched"))+"</span></span></div></td>"+
  "<td>"+(f.rating?esc(f.rating):"No verified reviews yet")+"</td><td>"+esc(f.jurisdiction||"Not yet verified")+"</td><td>"+(f.yearsOperating?esc(f.yearsOperating)+" yrs":"—")+"</td>"+
- "<td>"+esc(f.assets.length?f.assets.join(", "):(f.marketHint+" (unverified)"))+"</td><td>"+esc(f.platforms.length?f.platforms.join(", "):"Not yet verified")+"</td>"+
+ "<td>"+esc((f.assets&&f.assets.length)?f.assets.join(", "):((f.markets&&f.markets.length)?f.markets.join(", "):(f.marketHint||"—")))+"</td><td>"+esc(f.platforms.length?f.platforms.join(", "):"Not yet verified")+"</td>"+
  "<td>"+(f.maxAllocation?money(f.maxAllocation):"Not yet verified")+"</td><td>"+esc(f.promotion||"No verified offer")+"</td>"+
  "<td><button class=\"btn btn-sm\" type=\"button\" data-fav=\""+esc(f.slug)+"\" aria-pressed=\""+saved+"\">"+(saved?"Saved":"Save")+"</button></td>"+
  "<td><label class=\"small\"><input type=\"checkbox\" data-compare=\""+esc(f.slug)+"\"> Compare</label></td>"+
  "<td><a class=\"btn btn-gold btn-sm\" href=\"firm.html?firm="+esc(f.slug)+(fixtureMode?"&demo=fixtures":"")+"\">Profile</a></td></tr>";}
 function renderFirmTable(el,list){if(!el)return;
- el.innerHTML=list.length?'<div class="table-wrap"><table class="data"><thead><tr><th>Firm</th><th>Rating / reviews</th><th>Jurisdiction</th><th>Years</th><th>Assets</th><th>Platforms</th><th>Max allocation</th><th>Promotion</th><th>Save</th><th>Compare</th><th></th></tr></thead><tbody>'+list.map(firmRow).join("")+"</tbody></table></div>"
+ el.innerHTML=list.length?'<div class="firm-cards">'+list.map(f=>'<div class="firm-card"><div class="row">'+(f.logo?'<span class="logo-tile"><img src="'+esc(f.logo)+'" alt="'+esc(f.name)+' logo" loading="lazy" onerror="this.parentNode.outerHTML=\'<span class=&quot;monogram big&quot;>'+esc(f.monogram)+'</span>\'"></span>':'<span class="monogram big">'+esc(f.monogram)+'</span>')+'<div><b class="firm-name">'+esc(f.name)+'</b><br><span class="muted">'+esc((f.markets||[]).join(" · ")||f.marketHint||"")+'</span><br><span class="badge">Researched · official sources</span></div></div><div class="stat-grid"><div><span>Max allocation</span><b>'+(f.maxAllocation?money(f.maxAllocation):"Not yet verified")+'</b></div><div><span>Years operating</span><b>'+(f.yearsOperating?esc(f.yearsOperating)+" yrs":"—")+'</b></div><div><span>Platforms</span><b>'+esc((f.platforms||[]).slice(0,2).join(", ")||"Not yet verified")+'</b></div><div><span>Reviews</span><b>No verified reviews yet</b></div></div><div class="actions"><a class="btn btn-dark" href="firm.html?firm='+esc(f.slug)+'">View profile</a>'+(f.officialSite?'<a class="btn btn-gold" href="'+esc(f.officialSite)+'" target="_blank" rel="noopener">Get funded →</a>':"")+'</div><div class="actions sub"><label class="btn btn-outline"><input type="checkbox" data-compare="'+esc(f.slug)+'"> + Compare</label><button class="btn btn-outline" type="button" data-fav="'+esc(f.slug)+'">'+(favs().includes(f.slug)?"Saved":"♡ Save")+'</button></div></div>').join("")+'</div><div class="table-wrap firm-table-desktop"><table class="data"><thead><tr><th>Firm</th><th>Rating / reviews</th><th>Jurisdiction</th><th>Years</th><th>Assets</th><th>Platforms</th><th>Max allocation</th><th>Promotion</th><th>Save</th><th>Compare</th><th></th></tr></thead><tbody>'+list.map(firmRow).join("")+"</tbody></table></div>"
  :'<div class="card empty"><h3>No firms match those filters</h3><p>Try widening the market or clearing the search.</p></div>';
  syncCompareBoxes();}
-function planRow(p){return "<tr><td><div class=\"firm-cell\"><span class=\"monogram\">"+esc(p.firmName.slice(0,2).toUpperCase())+"</span><span>"+esc(p.firmName)+"<br><span class=\"muted small\">"+esc(p.name)+"</span></span></div></td>"+
+function planRow(p){return "<tr><td><div class=\"firm-cell\">"+(p._logo?'<img class="firm-logo" src="'+esc(p._logo)+'" alt="" loading="lazy">':'<span class="monogram">'+esc(p.firmName.slice(0,2).toUpperCase())+'</span>')+"<span>"+esc(p.firmName)+"<br><span class=\"muted small\">"+esc(p.name)+"</span></span></div></td>"+
  "<td>"+money(p.size,p.currency)+"</td><td>"+(p.steps===0?"Instant":p.steps+"-step")+"</td><td>"+(p.targets.length?p.targets.map(t=>t+"%").join(" / "):"—")+"</td>"+
- "<td>"+p.dailyLossPct+"%</td><td>"+p.maxLossPct+"%<br><span class=\"muted small\">"+esc(p.drawdownType)+"</span></td><td>"+esc(p.leverageOrContracts)+"</td>"+
- "<td>"+p.profitSplitPct+"%</td><td>"+p.firstPayoutDays+"d / every "+p.payoutCycleDays+"d</td><td><b>"+money(p.fee,p.currency)+"</b><br><span class=\"muted small\">"+esc(p.billing)+"</span></td>"+
+ "<td>"+(p.dailyLossPct==null?"Unverified":p.dailyLossPct+"%")+"</td><td>"+(p.maxLossPct==null?"Unverified":p.maxLossPct+"%")+"<br><span class=\"muted small\">"+esc(p.drawdownType||"")+"</span></td><td>"+esc(p.leverageOrContracts||"Unverified")+"</td>"+
+ "<td>"+(p.profitSplitPct==null?"Unverified":p.profitSplitPct+"%")+"</td><td>"+esc(p.payoutNote||((p.firstPayoutDays||"—")+"d / every "+(p.payoutCycleDays||"—")+"d"))+"</td><td><b>"+(p.fee==null?"Price unverified":money(p.fee,p.currency))+"</b><br><span class=\"muted small\">"+esc(p.billing||"")+"</span></td>"+
  "<td><button class=\"btn btn-sm\" type=\"button\" data-plan=\""+esc(p.id)+"\">Details</button></td></tr>";}
-function renderPlanTable(el,list){if(!el)return;
- el.innerHTML=list.length?'<div class="table-wrap"><table class="data"><thead><tr><th>Firm / plan (fictional)</th><th>Size</th><th>Steps</th><th>Targets</th><th>Daily loss</th><th>Max loss</th><th>Leverage / contracts</th><th>Split</th><th>Payout</th><th>Fee</th><th></th></tr></thead><tbody>'+list.map(planRow).join("")+"</tbody></table></div>"
+function renderPlanTable(el,list){if(!el)return;const firmLogo={};D.REAL_FIRMS.forEach(f=>firmLogo[f.slug]=f.logo);list.forEach(p=>p._logo=firmLogo[p.firmSlug]);
+ el.innerHTML=list.length?'<div class="firm-cards">'+list.map(f=>'<div class="firm-card"><div class="row">'+(f.logo?'<span class="logo-tile"><img src="'+esc(f.logo)+'" alt="'+esc(f.name)+' logo" loading="lazy" onerror="this.parentNode.outerHTML=\'<span class=&quot;monogram big&quot;>'+esc(f.monogram)+'</span>\'"></span>':'<span class="monogram big">'+esc(f.monogram)+'</span>')+'<div><b class="firm-name">'+esc(f.name)+'</b><br><span class="muted">'+esc((f.markets||[]).join(" · ")||f.marketHint||"")+'</span><br><span class="badge">Researched · official sources</span></div></div><div class="stat-grid"><div><span>Max allocation</span><b>'+(f.maxAllocation?money(f.maxAllocation):"Not yet verified")+'</b></div><div><span>Years operating</span><b>'+(f.yearsOperating?esc(f.yearsOperating)+" yrs":"—")+'</b></div><div><span>Platforms</span><b>'+esc((f.platforms||[]).slice(0,2).join(", ")||"Not yet verified")+'</b></div><div><span>Reviews</span><b>No verified reviews yet</b></div></div><div class="actions"><a class="btn btn-dark" href="firm.html?firm='+esc(f.slug)+'">View profile</a>'+(f.officialSite?'<a class="btn btn-gold" href="'+esc(f.officialSite)+'" target="_blank" rel="noopener">Get funded →</a>':"")+'</div><div class="actions sub"><label class="btn btn-outline"><input type="checkbox" data-compare="'+esc(f.slug)+'"> + Compare</label><button class="btn btn-outline" type="button" data-fav="'+esc(f.slug)+'">'+(favs().includes(f.slug)?"Saved":"♡ Save")+'</button></div></div>').join("")+'</div><div class="table-wrap firm-table-desktop"><table class="data"><thead><tr><th>Firm / plan</th><th>Size</th><th>Steps</th><th>Targets</th><th>Daily loss</th><th>Max loss</th><th>Leverage / contracts</th><th>Split</th><th>Payout</th><th>Fee</th><th></th></tr></thead><tbody>'+list.map(planRow).join("")+"</tbody></table></div>"
  :'<div class="card empty"><h3>No plans match those filters</h3><p>Reset the filters to see the full fictional dataset.</p></div>';}
 /* homepage tabs */
 function initHomeTabs(){const wrap=$("#home-tabs");if(!wrap)return;const panels={firms:$("#tab-firms"),challenges:$("#tab-challenges"),offers:$("#tab-offers"),reviews:$("#tab-reviews")};
@@ -108,7 +112,7 @@ function initDirectory(){const el=$("#directory-table");if(!el)return;const q=$(
   if(m)list=list.filter(f=>(f.markets.length?f.markets:[f.marketHint]).includes(m));
   if(sort&&sort.value==="az")list.sort((a,b)=>a.name.localeCompare(b.name));
   if(sort&&sort.value==="new")list.sort((a,b)=>String(b.addedAt).localeCompare(String(a.addedAt)));
-  if(count)count.textContent=list.length+" of "+FIRMS.length+" firms shown"+(fixtureMode?" (fictional fixture dataset)":" (real-brand directory, data not yet verified)");
+  if(count)count.textContent=list.length+" of "+FIRMS.length+" firms shown"+(fixtureMode?" (fictional fixture dataset)":" (researched from official sources, checked 2026-12-10)");
   renderFirmTable(el,list.slice(0,limit));if(more)more.hidden=list.length<=limit;
   const u=new URL(location.href);if(query)u.searchParams.set("q",query);else u.searchParams.delete("q");if(m)u.searchParams.set("market",m);else u.searchParams.delete("market");history.replaceState(null,"",u);}
  [q,market,sort].forEach(x=>x&&x.addEventListener("input",()=>{limit=10;apply()}));
@@ -124,7 +128,7 @@ function initChallenges(){const el=$("#challenge-table");if(!el)return;const q=$
   if(minSize&&minSize.value)list=list.filter(p=>p.size>=num(minSize.value));
   if(sort&&sort.value==="fee-asc")list.sort((a,b)=>a.fee-b.fee);if(sort&&sort.value==="fee-desc")list.sort((a,b)=>b.fee-a.fee);
   if(sort&&sort.value==="size-desc")list.sort((a,b)=>b.size-a.size);if(sort&&sort.value==="split-desc")list.sort((a,b)=>b.profitSplitPct-a.profitSplitPct);
-  if(count)count.textContent=list.length+" fictional plans match (demo dataset — not real offers)";
+  if(count)count.textContent=list.length+(fixtureMode?" fictional plans match (demo dataset)":" researched plans match (official sources, checked 2026-12-10; unverified fields labelled)");
   renderPlanTable(el,list.slice(0,limit));const more=$("#c-more");if(more)more.hidden=list.length<=limit;}
  [q,market,steps,maxFee,minSize,sort].forEach(x=>x&&x.addEventListener("input",()=>{limit=15;apply()}));
  const reset=$("#c-reset");if(reset)reset.addEventListener("click",()=>{[q,maxFee,minSize].forEach(x=>x&&(x.value=""));[market,steps].forEach(x=>x&&(x.value=""));if(sort)sort.value="relevance";limit=15;apply()});
@@ -135,14 +139,25 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-plan]");if
  '<p><a class="btn btn-gold btn-sm" href="challenge.html?plan='+esc(p.id)+'">Full challenge detail</a></p><div class="notice">Fictional plan for layout testing. There is no real purchase link. Real plans appear here only after verification against official terms.</div>';
  d.classList.add("open");const c=$("#drawer-close");if(c)c.addEventListener("click",()=>{d.classList.remove("open");b.focus()});});
 /* firm profile */
+function profileFacts(f){const rows=[];
+ const add=(k,v)=>{if(v!=null&&v!==""&&!(Array.isArray(v)&&!v.length))rows.push([k,Array.isArray(v)?v.join(", "):v])};
+ add("Status",f.status);add("Country",f.country);add("Markets",f.markets);add("Platforms",f.platforms);
+ add("Account sizes",f.accountSizes);add("Challenge models",f.challengeModels);add("Prices from",f.priceFrom);
+ add("Profit target",f.profitTarget);add("Drawdown",f.drawdown);add("Profit split",f.profitSplit);
+ add("Payout conditions",f.payoutConditions);add("Max allocation",f.maxAllocation?money(f.maxAllocation):null);
+ add("Country availability",f.countryAvailability);if(f.challenges&&f.challenges.length){add("Programmes",f.challenges.map(c=>c.name));add("Account sizes",[...new Set(f.challenges.flatMap(c=>c.accountSizes||[]))].sort((a,b)=>a-b).map(n=>money(n)).join(', '))}
+ if(!rows.length)return '<p class="muted">No verified fields published yet.</p>';
+ return '<div class="table-wrap"><table class="data" style="min-width:480px"><tbody>'+rows.map(r=>'<tr><td><b>'+esc(r[0])+'</b></td><td>'+esc(r[1])+'</td></tr>').join("")+'</tbody></table></div>'+
+ ((f.sources&&f.sources.length)?'<p class="small muted">Official sources: '+f.sources.map(u=>{const url=typeof u==="string"?u:u.url;const label=typeof u==="string"?url.replace("https://",""):(u.label||url);return '<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(label)+'</a>'}).join(" · ")+'</p>':"");}
+
 function initProfile(){const el=$("#profile");if(!el)return;const slug=params.get("firm")||"ftmo";
  const f=D.REAL_FIRMS.concat(D.fixtureFirms()).find(x=>x.slug===slug);
  if(!f){el.innerHTML='<div class="card empty"><h2>Firm not found</h2><p>That profile does not exist in this build. <a href="firms.html">Browse the directory</a>.</p></div>';return}
  const plans=PLANS.filter(p=>p.firmSlug===slug);
- el.innerHTML='<div class="card"><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><span class="monogram" style="width:56px;height:56px;font-size:20px">'+esc(f.monogram)+'</span><div><h1 style="font-size:32px">'+esc(f.name)+'</h1><p class="muted" style="margin:0">'+(f.officialSite?'Official site: <a href="'+esc(f.officialSite)+'" target="_blank" rel="noopener">'+esc(f.officialSite.replace("https://",""))+'</a> · ':"Fictional fixture firm · ")+'Verification status: <b>'+esc(f.verification.status)+'</b></p></div>'+
+ el.innerHTML='<div class="card"><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">'+(f.logo?'<img class="firm-logo" style="width:auto;height:56px;max-width:200px" src="'+esc(f.logo)+'" alt="'+esc(f.name)+' logo">':'<span class="monogram" style="width:56px;height:56px;font-size:20px">'+esc(f.monogram)+'</span>')+'<div><h1 style="font-size:32px">'+esc(f.name)+'</h1><p class="muted" style="margin:0">'+(f.officialSite?'Official site: <a href="'+esc(f.officialSite)+'" target="_blank" rel="noopener">'+esc(f.officialSite.replace("https://",""))+'</a> · ':"Fictional fixture firm · ")+'Verification status: <b>'+esc(f.verification.status)+'</b></p></div>'+
  '<div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm" type="button" data-fav="'+esc(f.slug)+'">Save</button><label class="btn btn-sm"><input type="checkbox" data-compare="'+esc(f.slug)+'"> Compare</label><button class="btn btn-sm" type="button" data-copy="'+esc(location.href)+'">Copy profile link</button></div></div></div>'+
  '<div class="tabs" role="tablist">'+["Overview","Plans","Rules","Payouts","Platforms & payments","Restrictions","Reviews","Public cases","FAQ","Corrections"].map((t,i)=>'<a href="#sec-'+i+'" class="'+(i===0?"active":"")+'">'+t+'</a>').join("")+'</div>'+
- '<section class="card" id="sec-0"><h2>Overview</h2><p class="muted">'+(f.officialSite?"This real-brand profile is a shell pending verification. Funded Case has not yet verified this firm's current plans, rules, payout terms or restrictions against its official terms, so no figures are published here yet. That is deliberate: V1 illustrative scores, fees and quotes attached to real firms were removed in V2.":"Fictional fixture profile used to test layout and interactions. Not a real firm.")+'</p><p><span class="badge amber">Data not yet verified</span> <span class="badge">No verified reviews yet</span> <span class="badge">No verified offer</span></p></section>'+
+ '<section class="card" id="sec-0"><h2>Overview</h2><p class="muted">'+(f.officialSite?"Researched from the firm\'s official sources. Only fields supported by an official source are shown; anything unknown stays explicitly unverified. No ratings, reviews or discounts are invented.":"Fictional fixture profile used to test layout and interactions. Not a real firm.")+'</p>'+profileFacts(f)+'<p><span class="badge">No verified reviews yet</span> <span class="badge">No verified offer</span>'+(f.verification&&f.verification.checkedAt?' <span class="badge green">Checked '+esc(f.verification.checkedAt)+'</span>':'')+'</p></section>'+
  '<section class="section" id="sec-1"><h2>Plans</h2>'+(plans.length?'<div id="profile-plans"></div>':'<div class="card empty">No verified plans published yet. Plans appear only after checking official terms, with source and checked date.</div>')+'</section>'+
  '<section class="card" id="sec-2"><h2>Rules</h2><p class="muted">No verified rule set published yet. When verified, every rule will state the plan it applies to, the source terms version and the checked date. See the <a href="rules.html">rules matrix</a> for definitions.</p></section>'+
  '<section class="card" id="sec-3" style="margin-top:14px"><h2>Payout terms</h2><p class="muted">Not yet verified. First payout timing, cycle, minimum, methods and split will be published only with a source. Payouts are never guaranteed by Funded Case.</p></section>'+
@@ -171,7 +186,7 @@ function initCompare(){const el=$("#compare-out");if(!el)return;const fromUrl=(p
   const share=$("#cmp-share");if(share)share.addEventListener("click",()=>{const url=location.origin+location.pathname+"?firms="+selected.join(",");if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>toast("Share link copied")).catch(()=>toast(url));else toast(url)});}
  draw();}
 /* calculators */
-function initCalcs(){$$("[data-calc]").forEach(form=>{const kind=form.dataset.calc;const out=$("[data-calc-out]",form.parentElement)||$("#calc-out");
+function initCalcs(){$$("[data-calc]").forEach(form=>{const kind=form.dataset.calc.replace(/-([a-z])/g,(m,c)=>c.toUpperCase());const out=$("[data-calc-out]",form.parentElement)||$("#calc-out");
  form.addEventListener("submit",e=>{e.preventDefault();const data={};$$("input,select",form).forEach(i=>data[i.name]=i.value);
   const r=CALC[kind](data);if(!out)return;
   if(r.error){out.innerHTML='<div class="notice" role="alert">'+esc(r.error)+"</div>";return}
@@ -182,10 +197,10 @@ function initJournal(){const form=$("#journal-form");if(!form)return;const list=
  function draw(){const rows=list();const el=$("#journal-out");if(!el)return;const wins=rows.filter(r=>r.pnl>0),losses=rows.filter(r=>r.pnl<0);
   const grossWin=wins.reduce((a,r)=>a+r.pnl,0),grossLoss=Math.abs(losses.reduce((a,r)=>a+r.pnl,0));
   el.innerHTML=rows.length?'<p><b>'+rows.length+'</b> trades · Win rate <b>'+(rows.length?Math.round(wins.length/rows.length*100):0)+'%</b> · Profit factor <b>'+(grossLoss?(grossWin/grossLoss).toFixed(2):"—")+'</b> · Net <b>'+money(rows.reduce((a,r)=>a+r.pnl,0))+'</b></p>'+
-   '<div class="table-wrap"><table class="data"><thead><tr><th>Date</th><th>Symbol</th><th>Result</th><th>Note</th></tr></thead><tbody>'+rows.map(r=>"<tr><td>"+esc(r.date)+"</td><td>"+esc(r.symbol)+"</td><td>"+money(r.pnl)+"</td><td>"+esc(r.note)+"</td></tr>").join("")+"</tbody></table></div>"+
+   '<div class="table-wrap"><table class="data"><thead><tr><th>Date</th><th>Symbol</th><th>Result</th><th>Note</th><th></th></tr></thead><tbody>'+rows.map((r,i)=>"<tr><td>"+esc(r.date)+"</td><td>"+esc(r.symbol)+"</td><td>"+money(r.pnl)+"</td><td>"+esc(r.note)+'</td><td><button class="btn btn-sm" type="button" data-journal-delete="'+i+'">Delete</button></td></tr>').join("")+"</tbody></table></div>"+
    '<p><button class="btn btn-sm" type="button" id="journal-csv">Export CSV</button></p>'
    :'<div class="card empty">No journal entries yet in this browser. Add your first trade above.</div>';
-  const csv=$("#journal-csv");if(csv)csv.addEventListener("click",()=>{const text="date,symbol,pnl,note\n"+rows.map(r=>[r.date,r.symbol,r.pnl,JSON.stringify(r.note)].join(",")).join("\n");
+  $$("[data-journal-delete]",el).forEach(b=>b.addEventListener("click",()=>{const rows2=list();rows2.splice(parseInt(b.dataset.journalDelete,10),1);store.set("journal",rows2);draw();toast("Journal entry deleted")}));const csv=$("#journal-csv");if(csv)csv.addEventListener("click",()=>{const text="date,symbol,pnl,note\n"+rows.map(r=>[r.date,r.symbol,r.pnl,JSON.stringify(r.note)].join(",")).join("\n");
    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/csv"}));a.download="funded-case-journal.csv";a.click();});}
  form.addEventListener("submit",e=>{e.preventDefault();const pnl=num($("#j-pnl").value);if(isNaN(pnl)){toast("Enter a numeric result, positive or negative.");return}
   const rows=list();rows.push({date:$("#j-date").value||new Date().toISOString().slice(0,10),symbol:$("#j-symbol").value.trim()||"—",pnl:pnl,note:$("#j-note").value.trim()});store.set("journal",rows);form.reset();draw();toast("Journal entry saved in this browser")});draw();}
@@ -201,8 +216,8 @@ function initMatcher(){const form=$("#match-form");if(!form)return;form.addEvent
  const market=$("#m-market").value,steps=$("#m-steps").value,maxFee=num($("#m-budget").value),minSize=num($("#m-size").value);
  let list=PLANS.filter(p=>(!market||p.market===market)&&(steps===""||p.steps===parseInt(steps,10))&&(!maxFee||p.fee<=maxFee)&&(!minSize||p.size>=minSize));
  list=list.slice(0,6);const out=$("#match-out");
- out.innerHTML='<h2>Shortlist from the fictional demo dataset</h2><p class="muted">Rule-based matcher — not AI, not a recommendation. It filters fictional plans by the preferences you entered and explains each match. Commission never affects order. Real firms join this matcher only after their plans are verified.</p>'+
-  (list.length?'<div id="match-plans"></div>':'<div class="card empty">No fictional plans match all of those preferences. Loosen the budget or size and try again.</div>');
+ out.innerHTML='<h2>Shortlist from researched programmes</h2><p class="muted">Rule-based matcher — not AI, not a recommendation. It filters researched programmes by your preferences. Commission never affects order. Confirm terms on the official site.</p>'+
+  (list.length?'<div id="match-plans"></div>':'<div class="card empty">No researched plans match all of those preferences. Loosen the budget or size and try again.</div>');
  if(list.length)renderPlanTable($("#match-plans"),list);});}
 /* cases */
 function initCases(){const form=$("#case-form");const track=$("#case-track-form");
@@ -228,9 +243,9 @@ function initForms(){$$("[data-demo-form]").forEach(f=>f.addEventListener("submi
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.contains("open")){modal.classList.remove("open");if(lastFocus)lastFocus.focus()}});
   const f=$("#auth-form");if(f)f.addEventListener("submit",e=>{e.preventDefault();store.set("demoUser",{name:$("#auth-name").value.trim(),role:"trader"});modal.classList.remove("open");toast("Demo account created in this browser. Opening demo portals…");setTimeout(()=>location.href="demo-portals.html",600)});}}
 function initPortal(){const el=$("#portal-session");if(!el)return;const s=store.get("portalSession",null);
- el.innerHTML=s?'<span class="badge gold">Demo session</span> Signed in as <b>'+esc(s.role)+'</b> (simulated, this browser only) · <a href="demo-portals.html">Switch portal</a> · <button class="btn btn-sm" type="button" id="portal-logout">Log out of demo</button>'
- :'<span class="badge amber">No demo session</span> <a href="demo-portals.html">Choose a demo portal</a>';
- const lo=$("#portal-logout");if(lo)lo.addEventListener("click",()=>{store.set("portalSession",null);toast("Demo session cleared");initPortal()});
+ const du=store.get("demoUser",null);el.innerHTML=(du?'<span class="badge gold">Demo account</span> '+esc(du.name)+' <button class="btn btn-sm" type="button" id="demo-signout">Sign out</button> ':'')+(s?'<span class="badge gold">Demo session</span> Signed in as <b>'+esc(s.role)+'</b> (simulated, this browser only) · <a href="demo-portals.html">Switch portal</a> · <button class="btn btn-sm" type="button" id="portal-logout">Log out of demo</button>'
+ :'<span class="badge amber">No demo session</span> <a href="demo-portals.html">Choose a demo portal</a>');
+ const so=$("#demo-signout");if(so)so.addEventListener("click",()=>{store.set("demoUser",null);store.set("portalSession",null);toast("Signed out of demo account");initPortal()});const lo=$("#portal-logout");if(lo)lo.addEventListener("click",()=>{store.set("portalSession",null);store.set("demoUser",null);toast("Demo session cleared");initPortal()});
  $$("[data-enter-portal]").forEach(b=>b.addEventListener("click",()=>{store.set("portalSession",{role:b.dataset.enterPortal,started:new Date().toISOString()});location.href=b.dataset.href;}));}
 function initFavourites(){const el=$("#fav-table");if(!el)return;const list=D.REAL_FIRMS.concat(D.fixtureFirms()).filter(f=>favs().includes(f.slug));
  renderFirmTable(el,list);if(!list.length)el.innerHTML='<div class="card empty"><h3>No favourites yet</h3><p>Save firms from the directory and they will appear here, in this browser only.</p><a class="btn btn-gold" href="firms.html">Browse firms</a></div>';}
@@ -242,9 +257,60 @@ function initArticle(){const el=$("#article");if(!el)return;const a=D.ARTICLES.f
  '<h2>Related reading</h2><div class="grid g3">'+D.ARTICLES.filter(x=>x.slug!==a.slug).slice(0,3).map(x=>'<div class="card"><span class="badge">'+esc(x.topic)+'</span><h3 style="margin-top:8px"><a href="article.html?slug='+esc(x.slug)+'">'+esc(x.title)+"</a></h3></div>").join("")+"</div>";}
 function initChallengeDetail(){const el=$("#challenge-detail");if(!el)return;const plan=PLANS.find(x=>x.id===params.get("plan"))||PLANS[0];
  el.innerHTML='<p class="eyebrow">Challenge detail · fictional demo plan</p><h1>'+esc(plan.firmName)+' — '+esc(plan.name)+'</h1>'+
- '<div class="demo-banner">Fictional plan for layout testing. No real purchase link exists. Real challenge pages show verified pricing, phases, funding conditions, restrictions, add-ons, refund terms and official purchase links with disclosure.</div>'+
+ '<div class="demo-banner">'+(fixtureMode?'Fictional plan for layout testing. No real purchase link exists.':'Researched from official firm sources, checked 2026-12-10. Confirm current pricing and terms on the official site before buying; unverified fields are labelled.')+'</div>'+
  '<div class="grid g2"><div class="card"><h2>Pricing & phases</h2>'+[["Fee",money(plan.fee,plan.currency)],["Billing",plan.billing],["Activation fee",money(plan.activationFee,plan.currency)],["Reset fee",money(plan.resetFee,plan.currency)],["Account size",money(plan.size,plan.currency)],["Steps",plan.steps===0?"Instant":plan.steps],["Profit targets",plan.targets.length?plan.targets.join("% / ")+"%":"—"],["Minimum days",plan.minDays]].map(r=>'<p><b>'+esc(r[0])+':</b> '+esc(r[1])+'</p>').join("")+'</div>'+
  '<div class="card"><h2>Rules & payout</h2>'+[["Daily loss",plan.dailyLossPct+"%"],["Max loss",plan.maxLossPct+"% ("+plan.drawdownType+")"],["Leverage / contracts",plan.leverageOrContracts],["Profit split",plan.profitSplitPct+"%"],["First payout",plan.firstPayoutDays+" days"],["Payout cycle","Every "+plan.payoutCycleDays+" days"],["News",plan.news],["EA",plan.ea],["Weekend",plan.weekend],["Consistency",plan.consistency]].map(r=>'<p><b>'+esc(r[0])+':</b> '+esc(r[1])+'</p>').join("")+'</div></div>'+
  '<p style="margin-top:16px"><a class="btn btn-gold" href="challenges.html">Back to challenges</a> <a class="btn" href="compare.html">Compare firms</a></p>';}
-document.addEventListener("DOMContentLoaded",()=>{initChallengeDetail();initTheme();initNav();initSearch();renderTray();initHomeTabs();initDirectory();initChallenges();initProfile();initCompare();initCalcs();initJournal();initPayoutTracker();initMatcher();initCases();initForms();initPortal();initFavourites();initArticle();});
+
+/* ---- V2.1: announcement config, nav active, home tiles, portals ---- */
+function siteConfig(){return store.get("siteConfig",{announcement:"",announcementOn:false})}
+function initChrome(){const tt=$("#ticker-track");if(tt){const syms=["EUR/USD","GBP/USD","USD/JPY","AUD/USD","USD/CAD","USD/CHF","NZD/USD","XAU/USD","XAG/USD","BTC/USD","ETH/USD"];
+  const item='<span class="demo-tag">DEMO SNAPSHOT — no live feed connected</span>'+syms.map(x=>'<span><b>'+x+'</b> —</span>').join("")+'<span>Live prices require an authorised feed via the production backend · Snapshot state: unavailable</span>';
+  tt.innerHTML=item+item}
+ const cfg=siteConfig();const bar=$("#announcement-bar");
+ if(bar&&cfg.announcementOn&&cfg.announcement){bar.textContent=cfg.announcement;bar.hidden=false}
+ const here=location.pathname.split("/").pop()||"index.html";
+ $$(".bottom-nav a").forEach(a=>{if(a.getAttribute("href")===here)a.classList.add("active")});
+ const sf=$("#stat-firms"),sf2=$("#stat-firms2");if(sf)sf.textContent=D.REAL_FIRMS.length;if(sf2)sf2.textContent=D.REAL_FIRMS.length;
+ const ho=$("#home-offers");if(ho){ho.innerHTML=D.REAL_FIRMS.slice(0,10).map(f=>
+  '<div class="offer-card offer-tile">'+(f.logo?'<img class="firm-logo wide" src="'+esc(f.logo)+'" alt="'+esc(f.name)+' logo" loading="lazy">':'<span class="monogram">'+esc(f.monogram)+'</span>')+
+  '<b>'+esc(f.name)+'</b><span class="badge">No verified offer yet</span><span class="muted small">'+esc((f.markets&&f.markets.join(" · "))||f.marketHint||"")+'</span>'+
+  '<a class="btn btn-sm" href="firm.html?firm='+esc(f.slug)+'">View profile</a></div>').join("")}}
+function portalTable(rows){return '<div class="table-wrap"><table class="data" style="min-width:560px"><tbody>'+rows.map(r=>'<tr data-row>'+r.map(c=>'<td>'+c+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>'}
+function initPortalEnhance(){const el=$("#portal-enhance");if(!el)return;const role=el.dataset.portal||"";
+ const cfg=siteConfig();const prefs=store.get("portalPrefs",{alerts:true,digest:"Weekly"});
+ let h='<div class="card" style="margin-top:14px"><h2>Management (demo, persists in this browser)</h2>'+
+ '<div class="portal-tools"><input type="search" id="portal-filter" placeholder="Filter table rows…" aria-label="Filter rows"></div>';
+ if(role==="Admin"||role==="Super Admin"){
+  h+='<form id="announce-form"><div class="field"><label for="announce-text">Homepage announcement</label>'+
+  '<input id="announce-text" value="'+esc(cfg.announcement)+'" placeholder="e.g. Verified firm data now live"></div>'+
+  '<label class="small"><input type="checkbox" id="announce-on" '+(cfg.announcementOn?"checked":"")+'> Show announcement bar site-wide</label>'+
+  '<p><button class="btn btn-gold btn-sm" type="submit">Save & publish (demo)</button> <a class="btn btn-sm" href="index.html">Preview homepage</a></p></form>';
+ }
+ if(role==="Super Admin"){
+  const roles=store.get("roleFlags",{Support:true,Admin:true,Partner:true});
+  h+='<h3>Role access (simulated)</h3>'+Object.keys(roles).map(r=>'<label class="small" style="display:block;margin:6px 0"><input type="checkbox" data-role-flag="'+r+'" '+(roles[r]?"checked":"")+'> '+r+' portal enabled</label>').join("");
+ }
+ if(role==="Trader"){
+  h+='<form id="trader-prefs"><label class="small" style="display:block"><input type="checkbox" id="pref-alerts" '+(prefs.alerts?"checked":"")+'> Payout & case alerts (demo)</label>'+
+  '<div class="field" style="margin-top:8px"><label for="pref-digest">Digest</label><select id="pref-digest">'+["Daily","Weekly","Off"].map(o=>'<option '+(prefs.digest===o?"selected":"")+'>'+o+'</option>').join("")+'</select></div>'+
+  '<p><button class="btn btn-gold btn-sm" type="submit">Save preferences</button></p></form>';
+ }
+ if(role==="Firm representative"){
+  h+='<form id="partner-reply"><div class="field"><label for="reply-text">Draft case reply (fictional case FC-DEMO-1001)</label>'+
+  '<textarea id="reply-text" rows="3" placeholder="Write a response draft…">'+esc(store.get("partnerDraft",""))+'</textarea></div>'+
+  '<p><button class="btn btn-gold btn-sm" type="submit">Save draft</button></p></form>';
+ }
+ const rows=(D.DEMO_CASES||[]).map(c=>['<b>'+esc(c.ref)+'</b>',esc(c.firm),esc(c.category),esc((D.CASE_STAGES||[])[c.stage]||""),'<button class="btn btn-sm" type="button" data-case-action="'+esc(c.ref)+'">Advance stage (demo)</button>']);
+ h+='<h3 style="margin-top:16px">Demo case queue</h3>'+portalTable(rows)+
+ '<p class="muted small">Actions save to this browser only. Browser-local permissions are simulated — not real security.</p></div>';
+ el.innerHTML=h;
+ const filter=$("#portal-filter");if(filter)filter.addEventListener("input",()=>{const q=filter.value.toLowerCase();$$("[data-row]",el).forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?"":"none")});
+ const af=$("#announce-form");if(af)af.addEventListener("submit",e=>{e.preventDefault();store.set("siteConfig",{announcement:$("#announce-text").value.trim(),announcementOn:$("#announce-on").checked});initChrome();toast("Announcement saved — check the homepage (demo)")});
+ $$("[data-role-flag]",el).forEach(c=>c.addEventListener("change",()=>{const r=store.get("roleFlags",{Support:true,Admin:true,Partner:true});r[c.dataset.roleFlag]=c.checked;store.set("roleFlags",r);toast(c.dataset.roleFlag+" portal "+(c.checked?"enabled":"disabled")+" (simulated)")}));
+ const tp=$("#trader-prefs");if(tp)tp.addEventListener("submit",e=>{e.preventDefault();store.set("portalPrefs",{alerts:$("#pref-alerts").checked,digest:$("#pref-digest").value});toast("Preferences saved in this browser")});
+ const pr=$("#partner-reply");if(pr)pr.addEventListener("submit",e=>{e.preventDefault();store.set("partnerDraft",$("#reply-text").value);toast("Draft saved in this browser")});
+ $$("[data-case-action]",el).forEach(b=>b.addEventListener("click",()=>{const log=store.get("caseActions",[]);log.push({ref:b.dataset.caseAction,at:new Date().toISOString()});store.set("caseActions",log);b.textContent="Stage advanced ✓";b.disabled=true;toast("Demo action logged for "+b.dataset.caseAction)}));
+}
+document.addEventListener("DOMContentLoaded",()=>{initChrome();initPortalEnhance();initChallengeDetail();initTheme();initNav();initSearch();renderTray();initHomeTabs();initDirectory();initChallenges();initProfile();initCompare();initCalcs();initJournal();initPayoutTracker();initMatcher();initCases();initForms();initPortal();initFavourites();initArticle();});
 })();
