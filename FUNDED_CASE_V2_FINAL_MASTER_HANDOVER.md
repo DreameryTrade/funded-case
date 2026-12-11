@@ -1,6 +1,6 @@
 # FUNDED CASE V2 — FINAL MASTER HANDOVER
 
-Prepared 10 December 2026 (Asia/Dubai), updated for V2.1/V2.2 corrections. Branch feature/funded-case-v2, draft PR #1, separate noindex preview https://funded-case-v2-preview.vercel.app/ (parent to verify preview matches final SHA after push). Latest SHA: PLACEHOLDER — parent fills after push. Current client-facing V1 site (main) not modified, no merge without owner approval. Referenced screencapture PDFs (22_43_41 / 22_44_00) were not found in workspace; design screenshots supplied as images were viewed and used.
+Prepared 10 December 2026 (Asia/Dubai), updated for V2.1/V2.2 corrections. Branch feature/funded-case-v2, draft PR #1, separate noindex preview https://funded-case-v2-preview.vercel.app/ deployed from branch HEAD and verified loading. Latest code/asset SHA: 5107305de2d62183f37389e83539a6206b5eda77 (a final handover-docs commit follows it on the same branch). Current client-facing V1 site (main) not modified, no merge without owner approval. Referenced screencapture PDFs (22_43_41 / 22_44_00) were not found in workspace; design screenshots supplied as images were viewed and used.
 
 ## 1. Executive summary
 
@@ -20,7 +20,7 @@ Data honesty is the defining constraint: the 8 real-brand profiles carry name + 
 | Current client preview (V1, untouched) | https://dreamerytrade.github.io/funded-case/ |
 | V2 local location | `~/workspace/funded-case-v2/` |
 | Feature branch | `feature/funded-case-v2` (pushed 10 Dec 2026, main untouched) |
-| Latest V2.2 commit SHA | PLACEHOLDER — parent fills after push (checkpoint before V2.1/V2.2: d5965b7918ded7b894558f3f997900803bb9f815) |
+| Latest V2.2 commit SHA | `5107305de2d62183f37389e83539a6206b5eda77` code/assets (checkpoint before V2.1/V2.2: d5965b7918ded7b894558f3f997900803bb9f815); final handover-docs commit follows on same branch |
 | Base commit (main) | `844047c8c9fa05df531c06c5caf9bd0e83ae7e8d` (verified main HEAD before branching; main still at this SHA) |
 | Draft PR link | https://github.com/DreameryTrade/funded-case/pull/1 (draft, do not merge without owner approval) |
 | V2 preview URL (separate, noindex) | https://funded-case-v2-preview.vercel.app/ (separate Vercel preview project `funded-case-v2-preview`, deployment `dpl_Gee4yQhim2k2xmnEtmaduqxNgnoY` from branch commit `36576ac`, verified loading; `X-Robots-Tag: noindex, nofollow` via `vercel.json` + `robots.txt` disallow; current client site not overwritten) |
