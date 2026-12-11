@@ -37,16 +37,16 @@ def header(active="",prefix=""):
 <div class="gsearch"><input id="global-search" type="search" placeholder="Search firms, tools, guides…" aria-label="Search Funded Case"><div class="search-results" id="search-results"></div></div>
 <nav class="market-sel" aria-label="Market"><a href="{prefix}forex.html">Forex</a><a href="{prefix}futures.html">Futures</a><a href="{prefix}crypto.html">Crypto</a><a href="{prefix}perpetuals.html">Perps</a></nav>
 <button class="icon-btn" id="search-btn" type="button" aria-label="Open search" title="Search">{icon("search")}</button>
-<button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch colour theme" title="Theme">{icon("sun")}</button>
+<button class="icon-btn theme-btn" id="theme-toggle" type="button" aria-label="Switch colour theme" title="Theme"><span class="theme-icon icon-sun">{icon("sun")}</span><span class="theme-icon icon-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg></span></button>
 <button class="btn btn-signin" type="button" data-auth>Sign in</button>
 <button class="btn btn-gold" type="button" data-auth>Create demo account</button>
 <button class="icon-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="mega" aria-label="Open menu" title="Menu">{icon("menu")}</button>
 </div><div class="lower"><div class="wrap lower-in">{nav}<a href="{prefix}demo-portals.html">Demo portals</a></div></div>
-<div class="mega" id="mega"><div class="wrap mega-grid">{mega}</div></div><div class="ticker" aria-label="Market ticker (demo snapshot, no live feed connected)"><div class="ticker-track" id="ticker-track"></div></div></header>'''
+<div class="mega" id="mega"><div class="wrap mega-grid">{mega}</div></div><div class="ticker" aria-label="Market ticker"><div class="ticker-track" id="ticker-track"></div></div></header>'''
 def footer(prefix=""):
     cols="".join("<div><h4>"+g+"</h4>"+"".join(f'<a href="{prefix}{h}">{l}</a>' for l,h in items)+"</div>" for g,items in FOOT)
     return f'''<footer class="site"><div class="wrap foot-grid">
-<div class="foot-brand"><a class="logo foot-logo" href="{prefix}index.html" aria-label="Funded Case home"><img class="logo-dark" src="{prefix}assets/logo-dark.png" alt="FundedCase" width="1824" height="412" loading="lazy"><img class="logo-light" src="{prefix}assets/logo.png" alt="" width="1824" height="412" loading="lazy"></a><p class="muted small">Find. Compare. Trade. Get Supported.<br>Independent prop firm discovery, comparison and payout-case support. Commercial partnerships never buy a better rating.</p><p><span class="badge amber">Demo build — sample/fictional data labelled</span></p></div>
+<div class="foot-brand"><a class="logo foot-logo" href="{prefix}index.html" aria-label="Funded Case home"><img class="logo-dark" src="{prefix}assets/logo-dark.png" alt="FundedCase" width="1824" height="412" loading="lazy"><img class="logo-light" src="{prefix}assets/logo.png" alt="" width="1824" height="412" loading="lazy"></a><p class="muted small">Find. Compare. Trade. Get Supported.<br>Independent prop firm discovery, comparison and payout-case support. Commercial partnerships never buy a better rating.</p></div>
 {cols}</div>
 <div class="wrap foot-bottom"><span>© 2026 Funded Case (demo build). Not a regulator, law firm or payment processor. Payouts are never guaranteed.</span>
 <span><a href="{prefix}legal/privacy.html">Privacy</a> · <a href="{prefix}legal/terms.html">Terms</a> · <a href="{prefix}legal/affiliate-disclosure.html">Affiliate disclosure</a> · <a href="{prefix}cookies.html">Cookies</a> · <a href="{prefix}accessibility.html">Accessibility</a></span></div></footer>
@@ -109,8 +109,8 @@ home=f'''
 <div id="tab-offers" hidden><div class="card empty"><h3>No verified offers yet</h3><p>When a firm confirms an offer in writing, it will appear here with terms, validity, eligibility, source and affiliate disclosure. Until then we show no discounts.</p><a class="btn btn-gold" href="offers.html">How offers will work</a></div></div>
 <div id="tab-reviews" hidden><div class="card empty"><h3>No verified reviews yet</h3><p>Funded Case has not collected verified trader reviews, so there are no ratings to show. We do not import or invent review counts.</p><a class="btn btn-gold" href="reviews.html">Review standards</a></div></div>
 </div></section>
-<section class="section" style="padding-top:6px"><div class="wrap">
-<div class="section-head"><div><h2>Featured offers</h2><p class="muted small">Logo tiles for researched firms. No verified discounts yet — we never invent offers on real firms.</p></div>
+<section class="section offers-section" style="padding-top:6px"><div class="wrap">
+<div class="section-head offers-head"><div><h2>Featured offers</h2><p class="muted small">Logo tiles for researched firms. No verified discounts yet — we never invent offers on real firms.</p></div>
 <a class="btn btn-sm" href="offers.html">All offers & rules</a></div>
 <div class="offers-grid" id="home-offers"></div>
 </div></section>
@@ -126,11 +126,11 @@ home=f'''
 <div class="card">{img("guide-payout","Phone showing a payment notification beside a laptop")}<h3 style="margin-top:10px"><a href="article.html?slug=payout-process">How prop firm payouts actually work</a></h3><p class="muted small">The full chain from eligibility to settlement, and where delays really happen.</p></div>
 <div class="card">{img("guide-compare","Trader comparing options on a laptop")}<h3 style="margin-top:10px"><a href="article.html?slug=compare-before-you-buy">Compare before you buy</a></h3><p class="muted small">The numbers that matter more than the evaluation fee.</p></div>
 </div></div></section>
-<section class="section"><div class="wrap"><h2>Explore by need</h2><div class="grid g4">
-<a class="card" href="categories.html"><h3>Firm categories</h3><p class="muted small">Instant funding, news trading, EA, weekend holding and more — only where data supports a page.</p></a>
-<a class="card" href="futures.html"><h3>Futures firms</h3><p class="muted small">Contracts, tick values, trailing thresholds and data fees, in futures language.</p></a>
-<a class="card" href="demo-accounts.html"><h3>Demo accounts</h3><p class="muted small">What a free demo can and cannot tell you before you pay a fee.</p></a>
-<a class="card" href="tools.html"><h3>Trader tools</h3><p class="muted small">Drawdown, position size, margin, journal and payout tracker.</p></a>
+<section class="section explore-section"><div class="wrap"><p class="eyebrow" style="text-align:center">Start with your goal</p><h2 style="text-align:center">Explore by need</h2><div class="grid g4 explore-grid">
+<a class="card explore-card" href="categories.html"><span class="explore-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><h3>Firm categories</h3><p class="muted small">Instant funding, news trading, EA, weekend holding and more — only where data supports a page.</p><span class="explore-arrow">Explore →</span></a>
+<a class="card explore-card" href="futures.html"><span class="explore-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/><path d="m4 8 6-4 6 5 4-3"/></svg></span><h3>Futures firms</h3><p class="muted small">Contracts, tick values, trailing thresholds and data fees, in futures language.</p><span class="explore-arrow">Explore →</span></a>
+<a class="card explore-card" href="demo-accounts.html"><span class="explore-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 12l3-3 3 2 4-4"/></svg></span><h3>Demo accounts</h3><p class="muted small">What a free demo can and cannot tell you before you pay a fee.</p><span class="explore-arrow">Explore →</span></a>
+<a class="card explore-card" href="tools.html"><span class="explore-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/></svg></span><h3>Trader tools</h3><p class="muted small">Drawdown, position size, margin, journal and payout tracker.</p><span class="explore-arrow">Explore →</span></a>
 </div></div></section>
 <section class="section"><div class="wrap"><h2>Frequently asked questions</h2>
 {faq([("Which prop firm is best?","There is no single best firm. The right choice depends on your market, budget, drawdown tolerance and payout needs. Funded Case shows verified fields only and explains unknowns, rather than crowning a winner from invented scores."),
