@@ -73,9 +73,9 @@ const REAL_FIRMS=[
  firm({slug:"the5ers",name:"The5ers",officialSite:"https://the5ers.com",addedAt:"2026-12-09",
   markets:["Forex/CFD","Futures"],assets:["FX","Metals","Indices","Oil","Crypto"],yearsOperating:10,
   maxAllocation:100000,platforms:["MetaTrader 5"],
-  logo:"assets/logos/the5ers.svg",logoSourceUrl:"https://wp.the5ers.com/wp-content/uploads/2025/12/white-full-logo-1.svg",
+  logo:"assets/logos/the5ers.png",logoSourceUrl:"https://the5ers.com/favicon.png",
   sources:[S("Official site","https://the5ers.com/"),S("High Stakes","https://the5ers.com/high-stakes/"),S("Bootcamp","https://the5ers.com/bootcamp/")],
-  verificationNote:"Checked against the official site on "+CHECKED+". Logo is the official white version — render on a dark background.",
+  verificationNote:"Checked against the official site on "+CHECKED+". Logo is the official site favicon. (Previous white-full-logo-1.svg asset was actually a TradingView partner logo — replaced 2026-12-11.)",
   challenges:[
    ch({name:"High Stakes (2-Step)",market:"Forex/CFD",steps:2,accountSizes:[2500,5000,10000,25000,50000,100000],
     pricesBySize:{"2500":19},priceFrom:19,billing:"One-time",profitTargetsPct:[10,5],dailyLossPct:5,maxLossPct:10,
@@ -93,7 +93,7 @@ const REAL_FIRMS=[
   logo:"assets/logos/fundednext.png",logoSourceUrl:"https://fundednext.com/images/fundednext-logo-white.png",
   sources:[S("Official site","https://fundednext.com/"),S("CFD challenges","https://fundednext.com/cfds"),
    S("Stellar 2-Step help article","https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge")],
-  verificationNote:"Checked against the official site/help centre on "+CHECKED+". Footer entity: GrowthNext – F.Z.E., Ajman Free Zone, UAE. Logo is the official white version — render on a dark background. Platforms unverified.",
+  verificationNote:"Checked against the official site/help centre on "+CHECKED+". Footer entity: GrowthNext – F.Z.E., Ajman Free Zone, UAE. Logo is the official site favicon. (Previous white-full-logo-1.svg asset was actually a TradingView partner logo — replaced 2026-12-11.) Platforms unverified.",
   challenges:[
    ch({name:"Stellar 2-Step",market:"Forex/CFD",steps:2,accountSizes:[6000,15000,25000,50000,100000,200000],
     pricesBySize:{"6000":59.99,"15000":119.99,"25000":199.99,"50000":299.99,"100000":549.99,"200000":1099.99},
@@ -156,7 +156,7 @@ const REAL_FIRMS=[
   platforms:["MetaTrader 5","cTrader","TradeLocker","DXtrade"],
   logo:"assets/logos/alpha-capital.svg",logoSourceUrl:"https://alphacapitalgroup.uk/images/Alpha-Capital-Logo-White.svg",
   sources:[S("Official site","https://alphacapitalgroup.uk/")],
-  verificationNote:"Checked against the official site on "+CHECKED+". Logo is the official white version — render on a dark background. Base list prices shown; on-demand payout and 90% split add-ons change the price. Drawdown type unverified.",
+  verificationNote:"Checked against the official site on "+CHECKED+". Logo is the official site favicon. (Previous white-full-logo-1.svg asset was actually a TradingView partner logo — replaced 2026-12-11.) Base list prices shown; on-demand payout and 90% split add-ons change the price. Drawdown type unverified.",
   challenges:[
    ch({name:"Alpha Pro 8% (2-Step)",market:"Forex/CFD",steps:2,accountSizes:[5000,10000,25000,50000,100000,200000],
     pricesBySize:{"5000":77,"10000":147,"25000":247,"50000":357,"100000":577,"200000":1097},
@@ -183,7 +183,7 @@ const REAL_FIRMS=[
   logo:"assets/logos/topstep.webp",logoSourceUrl:"https://cdn.prod.website-files.com/69e902b0a74d3d99a517f56d/6a299fdfbdc3a918fdf4b3ff_topstep_logo-white.webp",
   sources:[S("Official site","https://www.topstep.com/"),
    S("Trading Combine parameters","https://help.topstep.com/en/articles/8284197-trading-combine-parameters")],
-  verificationNote:"Checked against the official site/help centre on "+CHECKED+". Logo is the official white version — render on a dark background. HQ unverified.",
+  verificationNote:"Checked against the official site/help centre on "+CHECKED+". Logo is the official site favicon. (Previous white-full-logo-1.svg asset was actually a TradingView partner logo — replaced 2026-12-11.) HQ unverified.",
   challenges:[
    ch({name:"Trading Combine",market:"Futures",steps:1,accountSizes:[50000,100000,150000],
     pricesBySize:{"50000":49,"100000":99,"150000":199},billing:"Monthly (Standard path)",
@@ -602,7 +602,7 @@ const REAL_FIRMS=[
   markets:["Forex/CFD"],yearsOperating:3,maxAllocation:300000,platforms:[],
   logo:"assets/logos/for-traders.svg",logoSourceUrl:"https://fortraders.com/icon.svg",
   sources:[S("Official site","https://fortraders.com/"),S("Challenges","https://fortraders.com/challenges")],
-  verificationNote:"Checked against the official site on "+CHECKED+" (established 2023; up to $300K virtual capital, split up to 90%, Prague office mentioned). Logo is the official white version — render on a dark background. Targets, drawdown, platforms and HQ country unverified.",
+  verificationNote:"Checked against the official site on "+CHECKED+" (established 2023; up to $300K virtual capital, split up to 90%, Prague office mentioned). Logo is the official site favicon. (Previous white-full-logo-1.svg asset was actually a TradingView partner logo — replaced 2026-12-11.) Targets, drawdown, platforms and HQ country unverified.",
   challenges:[
    ch({name:"Fast 1-Step (Forex)",market:"Forex/CFD",steps:1,accountSizes:[6000,15000,25000,50000,100000],
     pricesBySize:{"6000":49,"15000":99,"25000":179,"50000":249,"100000":469},
