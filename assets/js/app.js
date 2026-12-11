@@ -360,10 +360,10 @@ document.addEventListener("DOMContentLoaded",()=>{initChrome();initPortalEnhance
  const onScroll=()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{const y=scrollY;
   amb.style.setProperty("--par",Math.min(y,2400)+"px");ticking=false})};
  addEventListener("scroll",onScroll,{passive:true});onScroll();
- const els=document.querySelectorAll(".section,.card,.offer-tile,.firm-card,.explore-card");
+ const els=document.querySelectorAll(".card,.offer-tile,.firm-card,.explore-card");
  els.forEach(el=>el.classList.add("reveal"));
  if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.08,rootMargin:"0px 0px -40px 0px"});
-  els.forEach(el=>io.observe(el));
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:0,rootMargin:"0px 0px 120px 0px"});
+  els.forEach(el=>io.observe(el));setTimeout(()=>els.forEach(el=>el.classList.add("in")),2500);
  }else els.forEach(el=>el.classList.add("in"));
 })();
