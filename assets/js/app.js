@@ -76,6 +76,11 @@ document.addEventListener("change",e=>{const b=e.target.closest("[data-compare]"
  if(b.checked){if(c.length>=4){b.checked=false;toast("Compare holds up to 4 firms. Remove one first.");return}c.push(b.dataset.compare)}else c=c.filter(x=>x!==b.dataset.compare);
  store.set("compare",c);renderTray();});
 /* firm table rendering */
+
+function verifyBadge(f){const st=((f.verification&&f.verification.status)||"").toLowerCase();
+ if(st.includes("partial"))return '<span class="vbadge partial" title="Partially verified against official sources"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5Z"/><path d="m9 12 2 2 4-4"/></svg>Partial</span>';
+ if(st.includes("verif"))return '<span class="vbadge ok" title="Verified against official sources"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5Z"/><path d="m9 12 2 2 4-4" stroke="#14141a" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified</span>';
+ return '<span class="vbadge no" title="Not yet verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5Z"/><path d="m9.5 9.5 5 5M14.5 9.5l-5 5"/></svg>Unverified</span>'}
 function firmRow(f){const saved=favs().includes(f.slug);
  const logo=f.logo?'<span class="logo-tile table-logo"><img class="firm-logo" src="'+esc(f.logo)+'" alt="'+esc(f.name)+' logo" loading="lazy" onerror="this.parentNode.outerHTML=\'<span class=&quot;monogram&quot;>'+esc(f.monogram)+'</span>\'"></span>':'<span class="monogram" aria-hidden="true">'+esc(f.monogram)+'</span>';
  return "<tr><td><div class=\"firm-cell\">"+logo+"<span>"+esc(f.name)+"<br><span class=\"badge\">"+(fixtureMode?"Fictional fixture":esc((f.verification&&f.verification.status)||"Researched"))+"</span></span></div></td>"+
