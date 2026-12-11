@@ -306,3 +306,104 @@ table.data td{max-width:190px;overflow-wrap:anywhere}
 table.data{min-width:1020px}
 table.data td{overflow-wrap:normal}
 table.data .btn{white-space:nowrap}
+
+/* Owner polish 11 Dec: centered marketplace tabs */
+#home-tabs{justify-content:center;width:fit-content;max-width:100%;margin:0 auto 22px;padding:6px;border:1px solid var(--border);border-radius:999px;background:var(--glass,rgba(255,255,255,.04));backdrop-filter:blur(12px);box-shadow:0 12px 32px rgba(0,0,0,.18)}
+#home-tabs button{border:0;padding:10px 26px;font-size:15px}
+#home-tabs .active{background:linear-gradient(120deg,#946128,#d4af37 55%,#e8c778);color:#14141a;box-shadow:0 6px 18px rgba(212,175,55,.35)}
+#tab-firms .section-head,#tab-challenges .section-head,#tab-offers .section-head,#tab-reviews .section-head{text-align:center;justify-content:center}
+#tab-firms .section-head p,#tab-challenges .section-head p,#tab-offers .section-head p,#tab-reviews .section-head p{margin-inline:auto}
+@media(max-width:640px){#home-tabs{width:100%}#home-tabs button{flex:1;padding:10px 8px;font-size:14px}}
+
+/* Owner polish 11 Dec: marketplace table */
+.table-wrap{border-radius:20px;overflow:hidden;border:1px solid var(--border);background:var(--surface)}
+table.data{border-collapse:separate;border-spacing:0;width:100%}
+table.data th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:16px 14px;text-align:left;background:rgba(255,255,255,.03);border-bottom:1px solid var(--border);white-space:nowrap}
+table.data td{padding:18px 14px;vertical-align:middle;border-bottom:1px solid rgba(255,255,255,.05);font-size:14px;line-height:1.45}
+table.data tbody tr{transition:background .18s}
+table.data tbody tr:hover{background:linear-gradient(90deg,rgba(212,175,55,.07),transparent 60%)}
+.firm-cell{display:flex;align-items:center;gap:16px;font-weight:700;font-size:16px;min-width:210px}
+.logo-tile.table-logo{width:112px;height:72px;border-radius:16px;padding:12px 14px}
+.firm-card .logo-tile{width:104px;height:76px}
+.chip{display:inline-block;padding:3px 9px;margin:2px 4px 2px 0;border:1px solid var(--border);border-radius:999px;font-size:12px;color:var(--muted);white-space:nowrap;background:rgba(255,255,255,.03)}
+.chip.more{color:var(--gold-hi,#e8c778);border-color:rgba(212,175,55,.5)}
+.unknown{color:var(--muted);font-size:13px}
+td.alloc{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.compare-pill{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border:1px solid var(--border);border-radius:999px;cursor:pointer;font-size:13px;font-weight:600;transition:all .18s}
+.compare-pill:has(input:checked){background:linear-gradient(120deg,rgba(148,97,40,.55),rgba(212,175,55,.3));border-color:rgba(212,175,55,.7)}
+.compare-pill input{accent-color:#d4af37;width:15px;height:15px;margin:0}
+html[data-theme="light"] table.data th{background:rgba(20,20,26,.04)}
+html[data-theme="light"] table.data td{border-bottom-color:rgba(20,20,26,.07)}
+
+/* Owner polish 11 Dec: centered featured offers */
+.offers-section .section-head{flex-direction:column;align-items:center;text-align:center;gap:10px}
+.offers-section .section-head p{margin-inline:auto;max-width:640px}
+.offer-tile{align-items:center;text-align:center;padding:24px 18px;gap:10px}
+.offer-tile .firm-logo{height:56px;max-width:190px;padding:10px 16px;border-radius:14px}
+.offer-tile .badge{margin-inline:auto}
+.offer-tile .btn{margin-top:auto}
+
+/* Owner polish 11 Dec: explore by need */
+.explore-grid{margin-top:26px}
+.explore-card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 24px;gap:6px;background:linear-gradient(165deg,rgba(212,175,55,.08),transparent 45%),var(--surface);transition:transform .22s,box-shadow .22s,border-color .22s}
+.explore-card:hover{transform:translateY(-5px);border-color:rgba(212,175,55,.55);box-shadow:0 20px 44px rgba(0,0,0,.3)}
+.explore-icon{width:62px;height:62px;border-radius:18px;display:inline-flex;align-items:center;justify-content:center;color:#14141a;background:linear-gradient(135deg,#946128,#d4af37 55%,#f3d991);box-shadow:0 10px 24px rgba(212,175,55,.35);margin-bottom:12px}
+.explore-icon svg{width:30px;height:30px}
+.explore-card h3{margin:0;font-size:19px}
+.explore-card p{margin:0;line-height:1.6}
+.explore-arrow{margin-top:auto;padding-top:14px;font-weight:700;color:var(--gold-hi,#e8c778);font-size:14px}
+html[data-theme="light"] .explore-arrow{color:#8a6d14}
+.ticker-note{color:var(--muted);font-size:11.5px}
+
+/* Owner polish 11 Dec: golden ambient + animations + theme icon */
+.ambient{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.ambient .orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.16;will-change:transform}
+.orb-a{width:560px;height:560px;left:-220px;top:-120px;background:radial-gradient(circle,#d4af37,transparent 65%);transform:translateY(calc(var(--par,0px)*.12));animation:orbDrift 26s ease-in-out infinite alternate}
+.orb-b{width:640px;height:640px;right:-260px;top:22%;background:radial-gradient(circle,#946128,transparent 65%);opacity:.13;transform:translateY(calc(var(--par,0px)*-.08));animation:orbDrift 32s ease-in-out infinite alternate-reverse}
+.orb-c{width:480px;height:480px;left:8%;bottom:-220px;background:radial-gradient(circle,#182442,transparent 65%);opacity:.35;transform:translateY(calc(var(--par,0px)*-.05))}
+.gold-thread-line{position:absolute;top:0;bottom:0;left:50%;width:1px;background:linear-gradient(180deg,transparent,rgba(212,175,55,.14),transparent);transform:translateY(calc(var(--par,0px)*.04))}
+@keyframes orbDrift{from{margin-top:0}to{margin-top:70px}}
+html[data-theme="light"] .ambient .orb{opacity:.10}
+header.site,main,footer{position:relative;z-index:1}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.22,.8,.3,1)}
+.reveal.in{opacity:1;transform:none}
+.btn{position:relative;overflow:hidden;transition:transform .2s,box-shadow .25s,border-color .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn-gold::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);transition:transform .65s ease}
+.btn-gold:hover::after{transform:translateX(120%)}
+.btn-gold:hover{box-shadow:0 14px 34px rgba(212,175,55,.45)}
+.card,.offer-tile,.firm-card{transition:transform .25s,box-shadow .25s,border-color .25s,opacity .7s}
+.theme-btn{position:relative;overflow:hidden}
+.theme-icon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:transform .55s cubic-bezier(.34,1.4,.4,1),opacity .35s}
+.theme-icon svg{width:20px;height:20px}
+html[data-theme="dark"] .icon-sun{transform:rotate(0) scale(1);opacity:1;color:#e8c778}
+html[data-theme="dark"] .icon-moon{transform:rotate(120deg) scale(.3);opacity:0}
+html[data-theme="light"] .icon-sun{transform:rotate(-120deg) scale(.3);opacity:0}
+html[data-theme="light"] .icon-moon{transform:rotate(0) scale(1);opacity:1;color:#946128}
+@media(prefers-reduced-motion:reduce){.ambient .orb{animation:none}.reveal{opacity:1;transform:none;transition:none}.btn-gold::after{display:none}}
+
+/* Owner polish 11 Dec: logo tile + table alignment fix */
+.logo-tile,.logo-tile.table-logo,.offer-tile .firm-logo{background:linear-gradient(150deg,#232838,#10131d 60%,#0b0e16);border:1px solid rgba(212,175,55,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -14px 24px rgba(0,0,0,.35),0 8px 20px rgba(10,12,20,.18)}
+.logo-tile.table-logo{width:104px;height:64px;border-radius:14px;padding:10px 14px}
+.firm-cell{display:grid;grid-template-columns:104px minmax(130px,1fr);align-items:center;gap:16px;min-width:250px}
+.firm-cell .badge{margin-top:5px;white-space:nowrap}
+.table-wrap{overflow-x:auto}
+table.data{min-width:1080px}
+html[data-theme="light"] .table-wrap{background:#fff;box-shadow:0 18px 44px rgba(20,24,40,.08)}
+html[data-theme="light"] table.data th{background:#f7f3ea;color:#6b5a2a}
+html[data-theme="light"] table.data td{border-bottom-color:#eee7d8}
+html[data-theme="light"] table.data tbody tr:hover{background:linear-gradient(90deg,rgba(212,175,55,.12),transparent 60%)}
+
+/* Owner polish 11 Dec: footer breathing room */
+footer.site{margin-top:72px;border-top:1px solid rgba(212,175,55,.25)}
+.foot-grid{gap:44px;padding:64px 24px 48px;grid-template-columns:1.6fr repeat(5,1fr)}
+.foot-brand .foot-logo img{height:52px;width:auto}
+.foot-brand p{line-height:1.75;margin-top:16px;font-size:14.5px}
+footer.site h4{margin-bottom:18px;color:var(--gold-hi,#e8c778);letter-spacing:.14em}
+footer.site a{padding:7px 0;font-size:14.5px;transition:color .18s,transform .18s}
+footer.site a:hover{color:var(--text);transform:translateX(3px)}
+.foot-bottom{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:24px;border-top:1px solid var(--border);font-size:13px;color:var(--muted);line-height:1.7}
+.foot-bottom a{display:inline;padding:0}
+@media(max-width:1100px){.foot-grid{grid-template-columns:1.4fr repeat(3,1fr);gap:36px}}
+@media(max-width:768px){.foot-grid{grid-template-columns:1fr 1fr;padding:44px 18px 32px;gap:30px}.foot-brand{grid-column:1/-1}}
