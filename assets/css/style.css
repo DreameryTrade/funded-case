@@ -436,3 +436,5 @@ table.data td:first-child,table.data th:first-child{width:248px;min-width:248px}
 @media(max-width:1600px){table.data th:nth-child(8),table.data td:nth-child(8){display:none}}
 @media(max-width:1350px){table.data th:nth-child(3),table.data td:nth-child(3){display:none}}
 @media(max-width:1600px){table.data th:nth-child(4),table.data td:nth-child(4){display:none}}
+.platform-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px}
+.platform-chip img{width:18px;height:18px;border-radius:5px;object-fit:contain;background:#fff;padding:1px;box-sizing:border-box}
