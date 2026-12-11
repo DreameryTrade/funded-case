@@ -414,3 +414,25 @@ footer.site a:hover{color:var(--text);transform:translateX(3px)}
 .vbadge.no{color:var(--muted);background:rgba(127,127,127,.08)}
 html[data-theme="dark"] .vbadge.ok{color:#4ade80}
 html[data-theme="dark"] .vbadge.partial{color:#e8c778}
+
+/* Table fix: no overlap, logo visible */
+table.data{min-width:1160px}
+table.data td:first-child,table.data th:first-child{width:272px;min-width:272px}
+.firm-cell{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;min-width:0;width:244px}
+.logo-tile.table-logo{width:92px;height:58px;padding:9px 11px;box-sizing:border-box}
+.logo-tile.table-logo .firm-logo{width:auto;height:auto;max-width:100%;max-height:100%;background:none;border:0;padding:0;box-shadow:none}
+.firm-cell>span{min-width:0;overflow-wrap:anywhere}
+.firm-cell .vbadge{margin-top:6px}
+table.data td{overflow:hidden}
+table.data{min-width:0;width:100%}
+table.data td,table.data th{padding:14px 10px;font-size:13.5px}
+table.data td:first-child,table.data th:first-child{width:248px;min-width:248px}
+.firm-cell{width:228px;grid-template-columns:84px minmax(0,1fr);gap:12px}
+.logo-tile.table-logo{width:84px;height:54px}
+.chip{font-size:11.5px;padding:2px 8px}
+@media(max-width:1100px){.table-wrap{overflow-x:auto}table.data{min-width:1080px}}
+#tab-firms .table-wrap{width:min(1440px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+@media(max-width:900px){#tab-firms .table-wrap{width:100%;margin-left:0;transform:none}}
+@media(max-width:1600px){table.data th:nth-child(8),table.data td:nth-child(8){display:none}}
+@media(max-width:1350px){table.data th:nth-child(3),table.data td:nth-child(3){display:none}}
+@media(max-width:1600px){table.data th:nth-child(4),table.data td:nth-child(4){display:none}}
