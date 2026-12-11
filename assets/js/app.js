@@ -77,13 +77,13 @@ document.addEventListener("change",e=>{const b=e.target.closest("[data-compare]"
  store.set("compare",c);renderTray();});
 /* firm table rendering */
 function firmRow(f){const saved=favs().includes(f.slug);
- const logo=f.logo?'<img class="firm-logo" src="'+esc(f.logo)+'" alt="'+esc(f.name)+' logo" loading="lazy" onerror="this.outerHTML=\'<span class=&quot;monogram&quot;>'+esc(f.monogram)+'</span>\'">':'<span class="monogram" aria-hidden="true">'+esc(f.monogram)+'</span>';
+ const logo=f.logo?'<span class="logo-tile table-logo"><img class="firm-logo" src="'+esc(f.logo)+'" alt="'+esc(f.name)+' logo" loading="lazy" onerror="this.parentNode.outerHTML=\'<span class=&quot;monogram&quot;>'+esc(f.monogram)+'</span>\'"></span>':'<span class="monogram" aria-hidden="true">'+esc(f.monogram)+'</span>';
  return "<tr><td><div class=\"firm-cell\">"+logo+"<span>"+esc(f.name)+"<br><span class=\"badge\">"+(fixtureMode?"Fictional fixture":esc((f.verification&&f.verification.status)||"Researched"))+"</span></span></div></td>"+
- "<td>"+(f.rating?esc(f.rating):"No verified reviews yet")+"</td><td>"+esc(f.jurisdiction||"Not yet verified")+"</td><td>"+(f.yearsOperating?esc(f.yearsOperating)+" yrs":"—")+"</td>"+
- "<td>"+esc((f.assets&&f.assets.length)?f.assets.join(", "):((f.markets&&f.markets.length)?f.markets.join(", "):(f.marketHint||"—")))+"</td><td>"+esc(f.platforms.length?f.platforms.join(", "):"Not yet verified")+"</td>"+
- "<td>"+(f.maxAllocation?money(f.maxAllocation):"Not yet verified")+"</td><td>"+esc(f.promotion||"No verified offer")+"</td>"+
+ "<td>"+(f.rating?esc(f.rating):'<span class="unknown">No verified reviews yet</span>')+"</td><td>"+(f.jurisdiction?esc(f.jurisdiction):'<span class="unknown">Not yet verified</span>')+"</td><td>"+(f.yearsOperating?esc(f.yearsOperating)+" yrs":"—")+"</td>"+
+ "<td>"+esc((f.assets&&f.assets.length)?f.assets.join(", "):((f.markets&&f.markets.length)?f.markets.join(", "):(f.marketHint||"—")))+"</td><td>"+(f.platforms.length?f.platforms.slice(0,4).map(x=>'<span class="chip">'+esc(x)+'</span>').join("")+(f.platforms.length>4?'<span class="chip more">+'+(f.platforms.length-4)+'</span>':""):'<span class="unknown">Not yet verified</span>')+"</td>"+
+ "<td class=\"alloc\">"+(f.maxAllocation?money(f.maxAllocation):'<span class="unknown">Not yet verified</span>')+"</td><td>"+(f.promotion?esc(f.promotion):'<span class="unknown">No verified offer</span>')+"</td>"+
  "<td><button class=\"btn btn-sm\" type=\"button\" data-fav=\""+esc(f.slug)+"\" aria-pressed=\""+saved+"\">"+(saved?"Saved":"Save")+"</button></td>"+
- "<td><label class=\"small\"><input type=\"checkbox\" data-compare=\""+esc(f.slug)+"\"> Compare</label></td>"+
+ "<td><label class=\"compare-pill\"><input type=\"checkbox\" data-compare=\""+esc(f.slug)+"\"><span>Compare</span></label></td>"+
  "<td><a class=\"btn btn-gold btn-sm\" href=\"firm.html?firm="+esc(f.slug)+(fixtureMode?"&demo=fixtures":"")+"\">Profile</a></td></tr>";}
 function renderFirmTable(el,list){if(!el)return;
  el.innerHTML=list.length?'<div class="firm-cards">'+list.map(f=>'<div class="firm-card"><div class="row">'+(f.logo?'<span class="logo-tile"><img src="'+esc(f.logo)+'" alt="'+esc(f.name)+' logo" loading="lazy" onerror="this.parentNode.outerHTML=\'<span class=&quot;monogram big&quot;>'+esc(f.monogram)+'</span>\'"></span>':'<span class="monogram big">'+esc(f.monogram)+'</span>')+'<div><b class="firm-name">'+esc(f.name)+'</b><br><span class="muted">'+esc((f.markets||[]).join(" · ")||f.marketHint||"")+'</span><br><span class="badge">Researched · official sources</span></div></div><div class="stat-grid"><div><span>Max allocation</span><b>'+(f.maxAllocation?money(f.maxAllocation):"Not yet verified")+'</b></div><div><span>Years operating</span><b>'+(f.yearsOperating?esc(f.yearsOperating)+" yrs":"—")+'</b></div><div><span>Platforms</span><b>'+esc((f.platforms||[]).slice(0,2).join(", ")||"Not yet verified")+'</b></div><div><span>Reviews</span><b>No verified reviews yet</b></div></div><div class="actions"><a class="btn btn-dark" href="firm.html?firm='+esc(f.slug)+'">View profile</a>'+(f.officialSite?'<a class="btn btn-gold" href="'+esc(f.officialSite)+'" target="_blank" rel="noopener">Get funded →</a>':"")+'</div><div class="actions sub"><label class="btn btn-outline"><input type="checkbox" data-compare="'+esc(f.slug)+'"> + Compare</label><button class="btn btn-outline" type="button" data-fav="'+esc(f.slug)+'">'+(favs().includes(f.slug)?"Saved":"♡ Save")+'</button></div></div>').join("")+'</div><div class="table-wrap firm-table-desktop"><table class="data"><thead><tr><th>Firm</th><th>Rating / reviews</th><th>Jurisdiction</th><th>Years</th><th>Assets</th><th>Platforms</th><th>Max allocation</th><th>Promotion</th><th>Save</th><th>Compare</th><th></th></tr></thead><tbody>'+list.map(firmRow).join("")+"</tbody></table></div>"
@@ -264,9 +264,36 @@ function initChallengeDetail(){const el=$("#challenge-detail");if(!el)return;con
 
 /* ---- V2.1: announcement config, nav active, home tiles, portals ---- */
 function siteConfig(){return store.get("siteConfig",{announcement:"",announcementOn:false})}
-function initChrome(){const tt=$("#ticker-track");if(tt){const syms=["EUR/USD","GBP/USD","USD/JPY","AUD/USD","USD/CAD","USD/CHF","NZD/USD","XAU/USD","XAG/USD","BTC/USD","ETH/USD"];
-  const item='<span class="demo-tag">DEMO SNAPSHOT — no live feed connected</span>'+syms.map(x=>'<span><b>'+x+'</b> —</span>').join("")+'<span>Live prices require an authorised feed via the production backend · Snapshot state: unavailable</span>';
-  tt.innerHTML=item+item}
+
+/* Market ticker: real public feeds (ECB reference via Frankfurter, gold-api metals, Coinbase crypto spot). Cached 5 min. */
+async function initTicker(tt){
+ const fmt=(v,d)=>Number(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+ const render=(rows,note)=>{const item='<span class="demo-tag">MARKETS</span>'+rows.map(r=>'<span><b>'+r[0]+'</b> '+r[1]+'</span>').join("")+'<span class="ticker-note">'+note+'</span>';tt.innerHTML=item+item};
+ const cached=store.get("tickerCache",null);
+ if(cached&&Date.now()-cached.at<300000){render(cached.rows,cached.note);return}
+ render([["EUR/USD","…"],["GBP/USD","…"],["USD/JPY","…"],["XAU/USD","…"],["BTC/USD","…"]],"Loading market prices…");
+ try{
+  const get=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+  const [fxR,xauR,xagR,btcR,ethR]=await Promise.allSettled([
+   get("https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR,GBP,JPY,AUD,CAD,CHF,NZD"),
+   get("https://api.gold-api.com/price/XAU"),
+   get("https://api.gold-api.com/price/XAG"),
+   get("https://api.coinbase.com/v2/prices/BTC-USD/spot"),
+   get("https://api.coinbase.com/v2/prices/ETH-USD/spot")]);
+  const rows=[];let fxDate="";
+  if(fxR.status==="fulfilled"&&fxR.value.rates){const R=fxR.value.rates;fxDate=fxR.value.date;
+   rows.push(["EUR/USD",fmt(1/R.EUR,4)],["GBP/USD",fmt(1/R.GBP,4)],["USD/JPY",fmt(R.JPY,2)],
+   ["AUD/USD",fmt(1/R.AUD,4)],["USD/CAD",fmt(R.CAD,4)],["USD/CHF",fmt(R.CHF,4)],["NZD/USD",fmt(1/R.NZD,4)])}
+  if(xauR.status==="fulfilled"&&xauR.value.price)rows.push(["XAU/USD",fmt(xauR.value.price,2)]);
+  if(xagR.status==="fulfilled"&&xagR.value.price)rows.push(["XAG/USD",fmt(xagR.value.price,2)]);
+  if(btcR.status==="fulfilled"&&btcR.value.data)rows.push(["BTC/USD",fmt(btcR.value.data.amount,0)]);
+  if(ethR.status==="fulfilled"&&ethR.value.data)rows.push(["ETH/USD",fmt(ethR.value.data.amount,0)]);
+  if(!rows.length)throw new Error("all feeds unavailable");
+  const note=(fxDate?"Forex: ECB reference "+fxDate+" · ":"")+"Metals & crypto: live spot";
+  store.set("tickerCache",{at:Date.now(),rows,note});render(rows,note);
+ }catch(e){render([["EUR/USD","—"],["XAU/USD","—"],["BTC/USD","—"]],"Market feed temporarily unavailable")}
+}
+function initChrome(){const tt=$("#ticker-track");if(tt){initTicker(tt)}
  const cfg=siteConfig();const bar=$("#announcement-bar");
  if(bar&&cfg.announcementOn&&cfg.announcement){bar.textContent=cfg.announcement;bar.hidden=false}
  const here=location.pathname.split("/").pop()||"index.html";
@@ -313,4 +340,22 @@ function initPortalEnhance(){const el=$("#portal-enhance");if(!el)return;const r
  $$("[data-case-action]",el).forEach(b=>b.addEventListener("click",()=>{const log=store.get("caseActions",[]);log.push({ref:b.dataset.caseAction,at:new Date().toISOString()});store.set("caseActions",log);b.textContent="Stage advanced ✓";b.disabled=true;toast("Demo action logged for "+b.dataset.caseAction)}));
 }
 document.addEventListener("DOMContentLoaded",()=>{initChrome();initPortalEnhance();initChallengeDetail();initTheme();initNav();initSearch();renderTray();initHomeTabs();initDirectory();initChallenges();initProfile();initCompare();initCalcs();initJournal();initPayoutTracker();initMatcher();initCases();initForms();initPortal();initFavourites();initArticle();});
+})();
+
+/* Owner polish 11 Dec: golden ambient parallax + scroll reveal */
+(function(){
+ if(typeof document==="undefined"||!document.body)return;
+ const amb=document.createElement("div");amb.className="ambient";amb.setAttribute("aria-hidden","true");
+ amb.innerHTML='<span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span><span class="gold-thread-line"></span>';
+ document.body.prepend(amb);
+ let ticking=false;
+ const onScroll=()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{const y=scrollY;
+  amb.style.setProperty("--par",Math.min(y,2400)+"px");ticking=false})};
+ addEventListener("scroll",onScroll,{passive:true});onScroll();
+ const els=document.querySelectorAll(".section,.card,.offer-tile,.firm-card,.explore-card");
+ els.forEach(el=>el.classList.add("reveal"));
+ if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.08,rootMargin:"0px 0px -40px 0px"});
+  els.forEach(el=>io.observe(el));
+ }else els.forEach(el=>el.classList.add("in"));
 })();
