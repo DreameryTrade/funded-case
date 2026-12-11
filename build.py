@@ -48,7 +48,7 @@ def footer(prefix=""):
     return f'''<footer class="site"><div class="wrap foot-grid">
 <div class="foot-brand"><a class="logo foot-logo" href="{prefix}index.html" aria-label="Funded Case home"><img class="logo-dark" src="{prefix}assets/logo-dark.png" alt="FundedCase" width="1824" height="412" loading="lazy"><img class="logo-light" src="{prefix}assets/logo.png" alt="" width="1824" height="412" loading="lazy"></a><p class="muted small">Find. Compare. Trade. Get Supported.<br>Independent prop firm discovery, comparison and payout-case support. Commercial partnerships never buy a better rating.</p></div>
 {cols}</div>
-<div class="wrap foot-bottom"><span>© 2026 Funded Case (demo build). Not a regulator, law firm or payment processor. Payouts are never guaranteed.</span>
+<div class="wrap foot-bottom"><span>© 2026 Funded Case. Not a regulator, law firm or payment processor. Payouts are never guaranteed.</span>
 <span><a href="{prefix}legal/privacy.html">Privacy</a> · <a href="{prefix}legal/terms.html">Terms</a> · <a href="{prefix}legal/affiliate-disclosure.html">Affiliate disclosure</a> · <a href="{prefix}cookies.html">Cookies</a> · <a href="{prefix}accessibility.html">Accessibility</a></span></div></footer>
 <nav class="bottom-nav" aria-label="Mobile"><a href="{prefix}index.html">{icon("home")}<span>Home</span></a><a href="{prefix}firms.html">{icon("compass")}<span>Explore</span></a><a href="{prefix}compare.html">{icon("scale")}<span>Compare</span></a><a href="{prefix}cases.html">{icon("case")}<span>Cases</span></a><a href="{prefix}demo-portals.html">{icon("user")}<span>Account</span></a></nav>
 <div class="drawer" id="plan-drawer" aria-label="Plan details"></div>
