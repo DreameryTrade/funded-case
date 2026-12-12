@@ -1,136 +1,369 @@
-/* Funded Case — shared app logic (demo front-end; data in localStorage only) */
-const $=(s,c=document)=>c.querySelector(s), $$=(s,c=document)=>[...c.querySelectorAll(s)];
-const store={get(k,d){try{const v=JSON.parse(localStorage.getItem('fc_'+k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem('fc_'+k,JSON.stringify(v))}catch(e){}}};
-const FIRMS=window.FC_FIRMS||[];
-const firmBySlug=s=>FIRMS.find(f=>f.slug===s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money=n=>'$'+Number(n).toLocaleString('en-US');
-const stars=s=>{const f=Math.round(s);return '★'.repeat(f)+'☆'.repeat(5-f)};
-function toast(msg){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3200)}
-function affiliateNote(){return '<div class="disclosure">Affiliate disclosure: Funded Case may earn a commission when you use certain links on this website. This does not affect our review methodology, complaint handling or editorial assessments.</div>'}
-function sampleNote(f){return '<div class="sample-note"><b>Sample data — verify on the official site.</b> Figures on this page are illustrative demo data, last checked '+(f?esc(f.lastChecked):'2026-12-09')+'. Always confirm rules, fees and payout terms on the firm\u2019s official website before you buy.</div>'}
-/* Header / auth */
-function currentUser(){return store.get('user',null)}
-function renderAuth(){const u=currentUser();$$('.auth-area').forEach(a=>{if(u){a.innerHTML='<span class="user-chip">Hi, '+esc(u.name.split(' ')[0])+'</span> <a class="btn btn-ghost btn-sm" href="dashboard.html">Dashboard</a> <button class="btn btn-ghost btn-sm" onclick="FC.signOut()">Sign out</button>'}else{a.innerHTML='<button class="btn btn-ghost btn-sm" onclick="FC.openAuth()">Sign in</button> <button class="btn btn-gold btn-sm" onclick="FC.openAuth(true)"><span>Create account</span></button>'}})}
-function openAuth(signup){const m=$('#auth-modal');if(!m)return;m.classList.add('open');$('#auth-title').textContent=signup?'Create your account':'Welcome back';$('#auth-submit').textContent=signup?'Create account':'Sign in';m.dataset.mode=signup?'signup':'signin'}
-function closeAuth(){$('#auth-modal')?.classList.remove('open')}
-function submitAuth(e){e.preventDefault();const name=$('#auth-name').value.trim(),email=$('#auth-email').value.trim();if(!name||!email){toast('Please add your name and email.');return}store.set('user',{name,email,joined:new Date().toISOString().slice(0,10)});closeAuth();renderAuth();toast('Welcome, '+name.split(' ')[0]+'! You are signed in (demo account).');if(location.pathname.endsWith('dashboard.html'))renderDashboard()}
-function signOut(){store.set('user',null);renderAuth();toast('Signed out.');if(location.pathname.endsWith('dashboard.html'))location.reload()}
-/* Compare tray + saved firms */
-function getCompare(){return store.get('compare',[])}
-function toggleCompare(slug){let c=getCompare();if(c.includes(slug))c=c.filter(x=>x!==slug);else{if(c.length>=4){toast('Compare holds up to 4 firms.');return}c.push(slug)}store.set('compare',c);renderTray();if(document.body.dataset.page==='compare'&&typeof renderCompare==='function')renderCompare();$$('[data-compare="'+slug+'"]').forEach(b=>{b.classList.toggle('on',c.includes(slug));b.textContent=c.includes(slug)?'✓ In comparison':'＋ Compare'})}
-function getSaved(){return store.get('saved',[])}
-function toggleSave(slug){let s=getSaved();s=s.includes(slug)?s.filter(x=>x!==slug):[...s,slug];store.set('saved',s);renderTray();toast(s.includes(slug)?'Saved to your dashboard.':'Removed from saved firms.');$$('[data-save="'+slug+'"]').forEach(b=>b.textContent=s.includes(slug)?'♥ Saved':'♡ Save')}
-function renderTray(){const t=$('#tray');if(!t)return;const c=getCompare();if(!c.length){t.classList.remove('show');return}t.classList.add('show');t.innerHTML='<b>Compare ('+c.length+'/4)</b><div style="font-size:13px;color:#c8cfdb;margin-top:4px">'+c.map(s=>esc((firmBySlug(s)||{}).name||s)).join(' · ')+'</div><a class="btn btn-gold btn-sm" href="compare.html">Compare now →</a> <button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="FC.clearCompare()">Clear</button>'}
-function clearCompare(){store.set('compare',[]);renderTray();$$('[data-compare]').forEach(b=>{b.classList.remove('on');b.textContent='＋ Compare'})}
-/* Firm cards */
-function firmCard(f){const c=getCompare(),s=getSaved();return '<article class="card firm-card reveal in"><div class="firm-top"><div class="avatar">'+esc(f.name.slice(0,2).toUpperCase())+'</div><div><h3>'+esc(f.name)+'</h3><small>'+esc(f.tag)+'</small><div><span class="stars">'+stars(f.score)+'</span> <span class="score">'+f.score.toFixed(1)+'</span> <small>('+f.reviews.toLocaleString()+' sample reviews)</small></div></div></div><div class="meta"><span>Models<br><b>'+esc(f.models.join(', '))+'</b></span><span>Account sizes<br><b>'+money(Math.min(...f.sizes))+' – '+money(Math.max(...f.sizes))+'</b></span><span>From<br><b>'+money(f.feeFrom)+'*</b></span><span>Profit split<br><b>'+esc(f.split)+'</b></span><span>Max drawdown<br><b>'+esc(f.maxDD)+'</b></span><span>Payouts<br><b>'+esc(f.payoutCycle)+'</b></span></div>'+sampleNote(f)+'<div class="firm-actions"><a class="btn btn-dark" href="firm.html?firm='+f.slug+'">View profile</a><a class="btn btn-gold" href="'+esc(f.site)+'" target="_blank" rel="noopener sponsored">Get funded →</a></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-ghost btn-sm" style="flex:1" data-compare="'+f.slug+'" onclick="FC.toggleCompare(\''+f.slug+'\')">'+(c.includes(f.slug)?'✓ In comparison':'＋ Compare')+'</button><button class="btn btn-ghost btn-sm" style="flex:1" data-save="'+f.slug+'" onclick="FC.toggleSave(\''+f.slug+'\')">'+(s.includes(f.slug)?'♥ Saved':'♡ Save')+'</button></div></article>'}
-function renderFeatured(){const el=$('#featured');if(!el)return;el.innerHTML=FIRMS.slice(0,6).map(firmCard).join('')}
-/* Global search */
-function openSearch(){$('#search-overlay')?.classList.add('open');$('#global-search')?.focus()}
-function closeSearch(){$('#search-overlay')?.classList.remove('open')}
-function runSearch(q){const box=$('#search-results');if(!box)return;q=(q||'').toLowerCase().trim();if(q.length<2){box.innerHTML='';return}const out=[];FIRMS.filter(f=>(f.name+' '+f.tag+' '+f.models.join(' ')).toLowerCase().includes(q)).forEach(f=>out.push('<a href="firm.html?firm='+f.slug+'">'+esc(f.name)+' <small>Prop firm · '+esc(f.tag)+'</small></a>'));(window.FC_GUIDES||[]).filter(g=>(g.title+' '+g.cat).toLowerCase().includes(q)).forEach(g=>out.push('<a href="guides.html#'+g.slug+'">'+esc(g.title)+' <small>Guide · '+esc(g.cat)+'</small></a>'));[['tools.html','Trading tools','Calculators, journal and payout tracker'],['cases.html','Payout cases','Submit and track a case'],['compare.html','Compare firms','Side-by-side comparison'],['reviews.html','Reviews','Trader reviews']].filter(x=>(x[1]+x[2]).toLowerCase().includes(q)).forEach(x=>out.push('<a href="'+x[0]+'">'+x[1]+' <small>'+x[2]+'</small></a>'));box.innerHTML=out.length?out.join(''):'<a>No results for “'+esc(q)+'”. Try a firm name, a tool or a guide topic.</a>'}
-/* Reveal + counters */
-function initReveal(){if(!('IntersectionObserver' in window)){$$('.reveal').forEach(el=>el.classList.add('in'));return}const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});$$('.reveal').forEach(el=>io.observe(el))}
-function initCounters(){$$('[data-count]').forEach(el=>{const end=+el.dataset.count;let cur=0;const step=Math.max(1,Math.round(end/40));const h=setInterval(()=>{cur+=step;if(cur>=end){cur=end;clearInterval(h)}el.textContent=cur.toLocaleString()},28)})}
-/* Reviews */
-function getReviews(){return store.get('reviews',[])}
-function submitReview(e){e.preventDefault();const f=$('#rev-firm').value;if(!f){toast('Choose a firm first.');return}const r={firm:f,rel:$('#rev-rel').value,rating:+$('#rev-overall').value,clarity:+$('#rev-clarity').value,support:+$('#rev-support').value,payout:+$('#rev-payout').value,text:$('#rev-text').value.trim(),name:$('#rev-name').value.trim()||'Anonymous trader',date:new Date().toISOString().slice(0,10),verified:$('#rev-evidence').checked?'Evidence submitted — review pending':'Unverified review'};if(r.text.length<20){toast('Please write at least a few words about your experience.');return}const all=getReviews();all.unshift(r);store.set('reviews',all);e.target.reset();toast('Review submitted. Thank you — it now appears below as '+(r.verified.includes('Evidence')?'evidence pending':'unverified')+'.');renderReviews();if(currentUser())renderDashboard()}
-function renderReviews(){const el=$('#reviews-list');if(!el)return;const sel=$('#rev-filter');const filter=sel?sel.value:'all';const mine=getReviews();const seed=FIRMS.flatMap(f=>[{firm:f.slug,rel:'Funded account',rating:Math.round(f.score),clarity:Math.round(f.score),support:Math.round(f.score),payout:Math.round(f.score),text:'Sample review for this demo build. Real reviews will appear here once verification is live — this text is illustrative only.',name:'Sample trader',date:f.lastChecked,verified:'Unverified review'}]);const all=[...mine,...seed].filter(r=>filter==='all'||r.firm===filter);el.innerHTML=all.map(r=>{const f=firmBySlug(r.firm);return '<article class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>'+esc(f?f.name:r.firm)+'</b><span class="badge '+(r.verified.startsWith('Verified')?'green':'grey')+'">'+esc(r.verified)+'</span></div><div style="margin:8px 0"><span class="stars">'+stars(r.rating)+'</span> <b>'+r.rating+'/5</b> · '+esc(r.rel)+'</div><p>'+esc(r.text)+'</p><div class="meta"><span>Rule clarity<br><b>'+r.clarity+'/5</b></span><span>Support<br><b>'+r.support+'/5</b></span><span>Payout<br><b>'+r.payout+'/5</b></span><span>By<br><b>'+esc(r.name)+' · '+esc(r.date)+'</b></span></div></article>'}).join('')||'<p>No reviews match this filter yet.</p>'}
-window.FC={openAuth,closeAuth,submitAuth,signOut,toggleCompare,toggleSave,clearCompare,openSearch,closeSearch,runSearch,submitReview};
-document.addEventListener('DOMContentLoaded',()=>{
-  renderAuth();renderTray();renderFeatured();initReveal();initCounters();
-  $('#menu-btn')?.addEventListener('click',()=>$('#main-nav').classList.toggle('open'));
-  $$('#main-nav a').forEach(a=>a.addEventListener('click',()=>$('#main-nav').classList.remove('open')));
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSearch();closeAuth()}});
-  $('#search-overlay')?.addEventListener('click',e=>{if(e.target.id==='search-overlay')closeSearch()});
-  const page=document.body.dataset.page||'';
-  if(page==='home')initHome(); if(page==='firms')initFirms(); if(page==='firm')initFirm();
-  if(page==='compare')initCompare(); if(page==='reviews'){renderReviews();fillFirmSelects()}
-  if(page==='cases')initCases(); if(page==='tools')initTools(); if(page==='guides')renderGuides();
-  if(page==='dashboard')renderDashboard(); if(page==='match')initMatch();
-  fillFirmSelects();
+/* Funded Case V2 app logic. Demo data stays in this browser (localStorage fc2_*). */
+(function(){
+"use strict";
+const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=(n,c)=>{if(n==null||isNaN(n))return"—";try{return new Intl.NumberFormat("en-US",{style:"currency",currency:c||"USD",maximumFractionDigits:2}).format(n)}catch(e){return (c||"USD")+" "+Number(n).toFixed(2)}};
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:NaN};
+/* ---- calculators (pure, unit-tested) ---- */
+const CALC={
+ drawdown:function(o){const bal=num(o.balance),d=num(o.dailyPct),m=num(o.maxPct);if(!(bal>0)||!(d>=0&&d<=100)||!(m>=0&&m<=100))return{error:"Enter a positive balance and percentages between 0 and 100."};
+  return{dailyLimit:bal*d/100,dailyFloor:bal-bal*d/100,maxLimit:bal*m/100,maxFloor:bal-bal*m/100};},
+ profitSplit:function(o){const p=num(o.profit),s=num(o.splitPct),fee=num(o.fees||0);if(!(p>=0)||!(s>=0&&s<=100)||!(fee>=0))return{error:"Profit and fees must be zero or more; split must be 0–100%."};
+  const yours=p*s/100;return{yours:yours,firm:p-yours,net:yours-fee};},
+ challengeFee:function(o){const fee=num(o.fee),resets=num(o.resets||0),resetFee=num(o.resetFee||0),act=num(o.activation||0),addons=num(o.addons||0);
+  if(!(fee>=0)||!(resets>=0&&Number.isInteger(resets))||!(resetFee>=0)||!(act>=0)||!(addons>=0))return{error:"Fees must be zero or more; resets must be a whole number."};
+  return{total:fee+resets*resetFee+act+addons};},
+ positionSize:function(o){const risk=num(o.riskAmount),stop=num(o.stopUnits),val=num(o.valuePerUnit);if(!(risk>0)||!(stop>0)||!(val>0))return{error:"Risk amount, stop distance and value per unit must all be above zero. We never assume a pip/tick value — enter your instrument's value."};
+  return{units:risk/(stop*val)};},
+ margin:function(o){const notional=num(o.notional),lev=num(o.leverage);if(!(notional>0)||!(lev>0))return{error:"Notional and leverage must be above zero."};
+  return{margin:notional/lev};},
+ riskReward:function(o){const risk=num(o.risk),reward=num(o.reward);if(!(risk>0)||!(reward>0))return{error:"Risk and reward must be above zero."};
+  const rr=reward/risk;return{ratio:rr,breakEvenWinRate:100/(1+rr)};},
+ compounding:function(o){const start=num(o.start),rate=num(o.ratePct),periods=num(o.periods);if(!(start>=0)||!(rate>-100)||!(periods>=0&&Number.isInteger(periods)&&periods<=600))return{error:"Start must be zero or more, rate above -100%, periods a whole number up to 600."};
+  return{end:start*Math.pow(1+rate/100,periods)};},
+ challengePlanner:function(o){const size=num(o.size),target=num(o.targetPct),days=num(o.days);if(!(size>0)||!(target>0)||!(days>0&&Number.isInteger(days)))return{error:"Account size and target must be above zero; days must be a whole number above zero."};
+  const total=size*target/100;return{totalTarget:total,perDay:total/days,perDayPct:target/days};},
+ pipValue:function(o){const tick=num(o.tickValue),ticks=num(o.ticksPerPip);if(!(tick>0)||!(ticks>0))return{error:"Tick value and ticks per pip must be above zero. Check your instrument specification."};return{pipValuePerLot:tick*ticks};},
+ lotSize:function(o){const risk=num(o.riskAmount),stop=num(o.stopPips),pv=num(o.pipValue);if(!(risk>0)||!(stop>0)||!(pv>0))return{error:"Risk, stop in pips and pip value per lot must be above zero."};return{lots:risk/(stop*pv)};},
+ pnl:function(o){const lots=num(o.lots),pips=num(o.pips),pv=num(o.pipValue),costs=num(o.costs||0);if(!(lots>0)||isNaN(pips)||!(pv>0)||!(costs>=0))return{error:"Lots and pip value must be above zero; pips may be negative for a loss."};return{gross:lots*pips*pv,net:lots*pips*pv-costs};},
+ growth:function(o){const start=num(o.start),monthly=num(o.monthlyPct),months=num(o.months);if(!(start>=0)||!(monthly>-100)||!(months>=0&&Number.isInteger(months)&&months<=240))return{error:"Start zero or more, monthly rate above -100%, months a whole number up to 240."};return{end:start*Math.pow(1+monthly/100,months)};},
+ ruleChecker:function(o){const bal=num(o.balance),dailyUsed=num(o.dailyUsedPct),planned=num(o.plannedRiskPct),dailyLimit=num(o.dailyLimitPct);
+  if(!(bal>0)||!(dailyUsed>=0)||!(planned>=0)||!(dailyLimit>0))return{error:"Enter a positive balance and non-negative percentages with a daily limit above zero."};
+  const total=dailyUsed+planned;return{totalUsedPct:total,remainingPct:dailyLimit-total,withinLimit:total<=dailyLimit,plannedAmount:bal*planned/100};}
+};
+if(typeof module!=="undefined"&&module.exports){module.exports={CALC:CALC};return;}
+window.FC_CALC=CALC;
+const D=window.FC2;const params=new URLSearchParams(location.search);
+const fixtureMode=params.get("demo")==="fixtures"||/sandbox\.html$/.test(location.pathname);
+const FIRMS=fixtureMode?D.fixtureFirms():D.REAL_FIRMS;
+const PLANS=fixtureMode?D.fixturePlans():(D.REAL_PLANS&&D.REAL_PLANS.length?D.REAL_PLANS:D.fixturePlans());
+const store={get(k,d){try{const v=localStorage.getItem("fc2_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("fc2_"+k,JSON.stringify(v))}catch(e){}}};
+function toast(msg){let t=$("#toast");if(!t){t=document.createElement("div");t.id="toast";t.className="toast";t.setAttribute("role","status");document.body.appendChild(t)}t.textContent=msg;t.classList.add("open");setTimeout(()=>t.classList.remove("open"),3200)}
+/* theme */
+function initTheme(){const b=$("#theme-toggle");if(!b)return;const sync=()=>{b.setAttribute("aria-label",document.documentElement.dataset.theme==="light"?"Switch to dark theme":"Switch to light theme");b.title=document.documentElement.dataset.theme==="light"?"Dark theme":"Light theme"};sync();
+ b.addEventListener("click",()=>{const next=document.documentElement.dataset.theme==="light"?"dark":"light";
+  const apply=()=>{document.documentElement.classList.add("theme-anim");document.documentElement.dataset.theme=next;store.set("theme",next);sync();setTimeout(()=>document.documentElement.classList.remove("theme-anim"),600)};
+  apply(); /* synchronous: view-transition callback raced rapid toggles/tests */
+  toast(next==="light"?"Light theme on":"Dark theme on")});}
+/* mega menu + mobile search */
+function initNav(){const btn=$("#menu-btn"),mega=$("#mega");if(btn&&mega){btn.addEventListener("click",()=>{const open=mega.classList.toggle("open");btn.setAttribute("aria-expanded",open)});document.addEventListener("keydown",e=>{if(e.key==="Escape"){mega.classList.remove("open");btn.setAttribute("aria-expanded","false");btn.focus()}});document.addEventListener("click",e=>{if(!mega.contains(e.target)&&!btn.contains(e.target)){mega.classList.remove("open");btn.setAttribute("aria-expanded","false")}})}
+ const sb=$("#search-btn"),gs=$(".gsearch");if(sb&&gs)sb.addEventListener("click",()=>{gs.classList.toggle("mobile-open");const i=$("#global-search");if(i)i.focus()});}
+/* grouped global search */
+function initSearch(){const input=$("#global-search"),box=$("#search-results");if(!input||!box)return;
+ const items=[].concat(D.REAL_FIRMS.map(f=>({label:f.name,group:"Firms",href:"firm.html?firm="+f.slug})),
+  D.TOOLS.map(t=>({label:t.name,group:"Tools",href:"tools-"+t.slug+".html"})),
+  D.ARTICLES.map(a=>({label:a.title,group:"Insights",href:"article.html?slug="+a.slug})),
+  [{label:"Payout case support",group:"Support",href:"cases.html"},{label:"Compare firms",group:"Discover",href:"compare.html"},{label:"Challenges (demo dataset)",group:"Discover",href:"challenges.html"},{label:"Offers",group:"Discover",href:"offers.html"}]);
+ input.addEventListener("input",()=>{const q=input.value.trim().toLowerCase();if(q.length<2){box.classList.remove("open");box.innerHTML="";return}
+  const hits=items.filter(i=>i.label.toLowerCase().includes(q)).slice(0,9);
+  box.innerHTML=hits.length?hits.map(h=>'<a href="'+h.href+'"><span>'+esc(h.label)+'</span><span class="badge">'+esc(h.group)+'</span></a>').join(""):'<div class="empty">No matches. Try a firm, tool or guide name.</div>';
+  box.classList.add("open")});
+ document.addEventListener("click",e=>{if(!box.contains(e.target)&&e.target!==input)box.classList.remove("open")});}
+/* favourites + compare tray */
+const favs=()=>store.get("favs",[]),comp=()=>store.get("compare",[]);
+function renderTray(){let tray=$("#tray");if(!tray){tray=document.createElement("div");tray.id="tray";tray.className="tray";document.body.appendChild(tray)}
+ const c=comp();if(!c.length){tray.classList.remove("open");tray.innerHTML="";return}
+ tray.innerHTML="<b>Compare ("+c.length+"/4):</b> "+c.map(s=>{const f=D.REAL_FIRMS.concat(D.fixtureFirms()).find(x=>x.slug===s);return '<span class="badge">'+esc(f?f.name:s)+'</span>'}).join(" ")+
+  ' <a class="btn btn-gold btn-sm" href="compare.html?firms='+encodeURIComponent(c.join(","))+'">Compare now</a> <button class="btn btn-sm" id="tray-clear" type="button">Clear</button>';
+ tray.classList.add("open");const cl=$("#tray-clear");if(cl)cl.addEventListener("click",()=>{store.set("compare",[]);renderTray();syncCompareBoxes();toast("Compare list cleared")});}
+function syncCompareBoxes(){const c=comp();$$("[data-compare]").forEach(b=>{b.checked=c.includes(b.dataset.compare)})}
+document.addEventListener("click",e=>{
+ const fav=e.target.closest("[data-fav]");if(fav){const slug=fav.dataset.fav;let f=favs();const on=f.includes(slug);f=on?f.filter(x=>x!==slug):f.concat(slug);store.set("favs",f);fav.textContent=on?"Save":"Saved";fav.setAttribute("aria-pressed",String(!on));toast(on?"Removed from favourites":"Saved to favourites (this browser only)");return}
+ const copy=e.target.closest("[data-copy]");if(copy){const code=copy.dataset.copy;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(()=>toast("Code copied: "+code)).catch(()=>toast("Copy failed — code is: "+code))}else toast("Code is: "+code);return}
 });
-function fillFirmSelects(){$$('select[data-firms]').forEach(s=>{if(s.options.length>1)return;FIRMS.forEach(f=>{const o=document.createElement('option');o.value=f.slug;o.textContent=f.name;s.appendChild(o)})})}
-function initHome(){/* hero search submits via the form to firms.html — no redirect while typing */}
+document.addEventListener("change",e=>{const b=e.target.closest("[data-compare]");if(!b)return;let c=comp();
+ if(b.checked){if(c.length>=4){b.checked=false;toast("Compare holds up to 4 firms. Remove one first.");return}c.push(b.dataset.compare)}else c=c.filter(x=>x!==b.dataset.compare);
+ store.set("compare",c);renderTray();});
+/* firm table rendering */
 
-/* ---- Directory ---- */
-function initFirms(){const params=new URLSearchParams(location.search);const q0=params.get('q')||'';const qi=$('#dir-q');if(qi)qi.value=q0;const m0=params.get('model');if(m0&&$('#dir-model'))$('#dir-model').value=m0;const s0=params.get('sort');if(s0&&$('#dir-sort'))$('#dir-sort').value=s0;applyFirms();
-  ['dir-q','dir-model','dir-size','dir-sort'].forEach(id=>$('#'+id)?.addEventListener('input',applyFirms));
-  $$('.chip[data-dd]').forEach(ch=>ch.addEventListener('click',()=>{ch.classList.toggle('on');applyFirms()}));
-  $('#dir-reset')?.addEventListener('click',()=>{['dir-q','dir-model','dir-size','dir-sort'].forEach(id=>{const e=$('#'+id);if(e)e.value=id==='dir-sort'?'score':''});$$('.chip[data-dd]').forEach(c=>c.classList.remove('on'));applyFirms()});
-  $('#dir-share')?.addEventListener('click',()=>{const u=location.origin+location.pathname+'?'+new URLSearchParams({q:$('#dir-q').value,model:$('#dir-model').value,size:$('#dir-size').value,sort:$('#dir-sort').value}).toString();(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Filter link copied.')).catch(()=>{prompt('Copy this link:',u)})});
+function verifyBadge(f){const st=((f.verification&&f.verification.status)||"").toLowerCase();
+ if(st.includes("partial"))return '<span class="vbadge partial" title="Partially verified against official sources"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5Z"/><path d="m9 12 2 2 4-4"/></svg>Partial</span>';
+ if(st.includes("verif"))return '<span class="vbadge ok" title="Verified against official sources"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5Z"/><path d="m9 12 2 2 4-4" stroke="#14141a" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified</span>';
+ return '<span class="vbadge no" title="Not yet verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5Z"/><path d="m9.5 9.5 5 5M14.5 9.5l-5 5"/></svg>Unverified</span>'}
+
+const PLATFORM_ICONS={"MetaTrader 4":"metatrader-4","MetaTrader 5":"metatrader-5","cTrader":"ctrader","TradingView":"tradingview","TradeLocker":"tradelocker","DXtrade":"dxtrade","NinjaTrader":"ninjatrader","Tradovate":"tradovate","Match-Trader":"match-trader","Rithmic":"rithmic","TopstepX":"topstepx"};
+function platformChip(x){const ic=PLATFORM_ICONS[x];return '<span class="chip platform-chip" title="'+esc(x)+'">'+(ic?'<img src="assets/platforms/'+ic+'.png" alt="" loading="lazy" onerror="this.remove()">':"")+esc(x)+'</span>'}
+function firmRow(f){const saved=favs().includes(f.slug);
+ const logo=f.logo?'<span class="logo-tile table-logo"><img class="firm-logo" src="'+esc(f.logo)+'" alt="'+esc(f.name)+' logo" loading="lazy" onerror="this.parentNode.outerHTML=\'<span class=&quot;monogram&quot;>'+esc(f.monogram)+'</span>\'"></span>':'<span class="monogram" aria-hidden="true">'+esc(f.monogram)+'</span>';
+ return "<tr><td><div class=\"firm-cell\">"+logo+"<span>"+esc(f.name)+"<br>"+(fixtureMode?'<span class="vbadge no">Fictional</span>':verifyBadge(f))+"</span></div></td>"+
+ "<td>"+(f.rating?esc(f.rating):'<span class="unknown">No verified reviews yet</span>')+"</td><td>"+(f.jurisdiction?esc(f.jurisdiction):'<span class="unknown">Not yet verified</span>')+"</td><td>"+(f.yearsOperating?esc(f.yearsOperating)+" yrs":"—")+"</td>"+
+ "<td>"+esc((f.assets&&f.assets.length)?f.assets.join(", "):((f.markets&&f.markets.length)?f.markets.join(", "):(f.marketHint||"—")))+"</td><td>"+(f.platforms.length?f.platforms.slice(0,2).map(platformChip).join("")+(f.platforms.length>2?'<span class="chip more">+'+(f.platforms.length-2)+'</span>':""):'<span class="unknown">Not yet verified</span>')+"</td>"+
+ "<td class=\"alloc\">"+(f.maxAllocation?money(f.maxAllocation):'<span class="unknown">Not yet verified</span>')+"</td><td>"+(f.promotion?esc(f.promotion):'<span class="unknown">No verified offer</span>')+"</td>"+
+ "<td><button class=\"btn btn-sm\" type=\"button\" data-fav=\""+esc(f.slug)+"\" aria-pressed=\""+saved+"\">"+(saved?"Saved":"Save")+"</button></td>"+
+ "<td><label class=\"compare-pill\"><input type=\"checkbox\" data-compare=\""+esc(f.slug)+"\"><span>Compare</span></label></td>"+
+ "<td><a class=\"btn btn-gold btn-sm\" href=\"firm.html?firm="+esc(f.slug)+(fixtureMode?"&demo=fixtures":"")+"\">Profile</a></td></tr>";}
+function renderFirmTable(el,list){if(!el)return;
+ el.innerHTML=list.length?'<div class="firm-cards">'+list.map(f=>'<div class="firm-card"><div class="row">'+(f.logo?'<span class="logo-tile"><img src="'+esc(f.logo)+'" alt="'+esc(f.name)+' logo" loading="lazy" onerror="this.parentNode.outerHTML=\'<span class=&quot;monogram big&quot;>'+esc(f.monogram)+'</span>\'"></span>':'<span class="monogram big">'+esc(f.monogram)+'</span>')+'<div><b class="firm-name">'+esc(f.name)+'</b><br><span class="muted">'+esc((f.markets||[]).join(" · ")||f.marketHint||"")+'</span><br><span class="badge">Researched · official sources</span></div></div><div class="stat-grid"><div><span>Max allocation</span><b>'+(f.maxAllocation?money(f.maxAllocation):"Not yet verified")+'</b></div><div><span>Years operating</span><b>'+(f.yearsOperating?esc(f.yearsOperating)+" yrs":"—")+'</b></div><div><span>Platforms</span><b>'+esc((f.platforms||[]).slice(0,2).join(", ")||"Not yet verified")+'</b></div><div><span>Reviews</span><b>No verified reviews yet</b></div></div><div class="actions"><a class="btn btn-dark" href="firm.html?firm='+esc(f.slug)+'">View profile</a>'+(f.officialSite?'<a class="btn btn-gold" href="'+esc(f.officialSite)+'" target="_blank" rel="noopener">Get funded →</a>':"")+'</div><div class="actions sub"><label class="btn btn-outline"><input type="checkbox" data-compare="'+esc(f.slug)+'"> + Compare</label><button class="btn btn-outline" type="button" data-fav="'+esc(f.slug)+'">'+(favs().includes(f.slug)?"Saved":"♡ Save")+'</button></div></div>').join("")+'</div><div class="table-wrap firm-table-desktop"><table class="data"><thead><tr><th>Firm</th><th>Rating / reviews</th><th>Jurisdiction</th><th>Years</th><th>Assets</th><th>Platforms</th><th>Max allocation</th><th>Promotion</th><th>Save</th><th>Compare</th><th></th></tr></thead><tbody>'+list.map(firmRow).join("")+"</tbody></table></div>"
+ :'<div class="card empty"><h3>No firms match those filters</h3><p>Try widening the market or clearing the search.</p></div>';
+ syncCompareBoxes();}
+function planRow(p){return "<tr><td><div class=\"firm-cell\">"+(p._logo?'<img class="firm-logo" src="'+esc(p._logo)+'" alt="" loading="lazy">':'<span class="monogram">'+esc(p.firmName.slice(0,2).toUpperCase())+'</span>')+"<span>"+esc(p.firmName)+"<br><span class=\"muted small\">"+esc(p.name)+"</span></span></div></td>"+
+ "<td>"+money(p.size,p.currency)+"</td><td>"+(p.steps===0?"Instant":p.steps+"-step")+"</td><td>"+(p.targets.length?p.targets.map(t=>t+"%").join(" / "):"—")+"</td>"+
+ "<td>"+(p.dailyLossPct==null?"Unverified":p.dailyLossPct+"%")+"</td><td>"+(p.maxLossPct==null?"Unverified":p.maxLossPct+"%")+"<br><span class=\"muted small\">"+esc(p.drawdownType||"")+"</span></td><td>"+esc(p.leverageOrContracts||"Unverified")+"</td>"+
+ "<td>"+(p.profitSplitPct==null?"Unverified":p.profitSplitPct+"%")+"</td><td>"+esc(p.payoutNote||((p.firstPayoutDays||"—")+"d / every "+(p.payoutCycleDays||"—")+"d"))+"</td><td><b>"+(p.fee==null?"Price unverified":money(p.fee,p.currency))+"</b><br><span class=\"muted small\">"+esc(p.billing||"")+"</span></td>"+
+ "<td><button class=\"btn btn-sm\" type=\"button\" data-plan=\""+esc(p.id)+"\">Details</button></td></tr>";}
+function renderPlanTable(el,list){if(!el)return;const firmLogo={};D.REAL_FIRMS.forEach(f=>firmLogo[f.slug]=f.logo);list.forEach(p=>p._logo=firmLogo[p.firmSlug]);
+ el.innerHTML=list.length?'<div class="firm-cards">'+list.map(f=>'<div class="firm-card"><div class="row">'+(f.logo?'<span class="logo-tile"><img src="'+esc(f.logo)+'" alt="'+esc(f.name)+' logo" loading="lazy" onerror="this.parentNode.outerHTML=\'<span class=&quot;monogram big&quot;>'+esc(f.monogram)+'</span>\'"></span>':'<span class="monogram big">'+esc(f.monogram)+'</span>')+'<div><b class="firm-name">'+esc(f.name)+'</b><br><span class="muted">'+esc((f.markets||[]).join(" · ")||f.marketHint||"")+'</span><br><span class="badge">Researched · official sources</span></div></div><div class="stat-grid"><div><span>Max allocation</span><b>'+(f.maxAllocation?money(f.maxAllocation):"Not yet verified")+'</b></div><div><span>Years operating</span><b>'+(f.yearsOperating?esc(f.yearsOperating)+" yrs":"—")+'</b></div><div><span>Platforms</span><b>'+esc((f.platforms||[]).slice(0,2).join(", ")||"Not yet verified")+'</b></div><div><span>Reviews</span><b>No verified reviews yet</b></div></div><div class="actions"><a class="btn btn-dark" href="firm.html?firm='+esc(f.slug)+'">View profile</a>'+(f.officialSite?'<a class="btn btn-gold" href="'+esc(f.officialSite)+'" target="_blank" rel="noopener">Get funded →</a>':"")+'</div><div class="actions sub"><label class="btn btn-outline"><input type="checkbox" data-compare="'+esc(f.slug)+'"> + Compare</label><button class="btn btn-outline" type="button" data-fav="'+esc(f.slug)+'">'+(favs().includes(f.slug)?"Saved":"♡ Save")+'</button></div></div>').join("")+'</div><div class="table-wrap firm-table-desktop"><table class="data"><thead><tr><th>Firm / plan</th><th>Size</th><th>Steps</th><th>Targets</th><th>Daily loss</th><th>Max loss</th><th>Leverage / contracts</th><th>Split</th><th>Payout</th><th>Fee</th><th></th></tr></thead><tbody>'+list.map(planRow).join("")+"</tbody></table></div>"
+ :'<div class="card empty"><h3>No plans match those filters</h3><p>Reset the filters to see the full fictional dataset.</p></div>';}
+/* homepage tabs */
+function initHomeTabs(){const wrap=$("#home-tabs");if(!wrap)return;const panels={firms:$("#tab-firms"),challenges:$("#tab-challenges"),offers:$("#tab-offers"),reviews:$("#tab-reviews")};
+ function show(key){Object.keys(panels).forEach(k=>{if(panels[k])panels[k].hidden=k!==key});$$("#home-tabs [data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===key));
+  const u=new URL(location.href);u.searchParams.set("tab",key);history.replaceState(null,"",u);}
+ $$("#home-tabs [data-tab]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.tab)));
+ const initial=params.get("tab");show(panels[initial]?initial:"firms");
+ renderFirmTable($("#home-firm-table"),FIRMS.slice(0,20));
+ renderPlanTable($("#home-plan-table"),PLANS.slice(0,10));}
+/* directory / challenges filters */
+function initDirectory(){const el=$("#directory-table");if(!el)return;const q=$("#f-q"),market=$("#f-market"),sort=$("#f-sort"),count=$("#f-count"),more=$("#f-more");let limit=10;
+ function apply(){let list=FIRMS.slice();const query=(q&&q.value||"").toLowerCase();const m=market&&market.value;
+  if(query)list=list.filter(f=>f.name.toLowerCase().includes(query));
+  if(m)list=list.filter(f=>(f.markets.length?f.markets:[f.marketHint]).includes(m));
+  if(sort&&sort.value==="az")list.sort((a,b)=>a.name.localeCompare(b.name));
+  if(sort&&sort.value==="new")list.sort((a,b)=>String(b.addedAt).localeCompare(String(a.addedAt)));
+  if(count)count.textContent=list.length+" of "+FIRMS.length+" firms shown"+(fixtureMode?" (fictional fixture dataset)":" (researched from official sources, checked 2026-12-10)");
+  renderFirmTable(el,list.slice(0,limit));if(more)more.hidden=list.length<=limit;
+  const u=new URL(location.href);if(query)u.searchParams.set("q",query);else u.searchParams.delete("q");if(m)u.searchParams.set("market",m);else u.searchParams.delete("market");history.replaceState(null,"",u);}
+ [q,market,sort].forEach(x=>x&&x.addEventListener("input",()=>{limit=10;apply()}));
+ const reset=$("#f-reset");if(reset)reset.addEventListener("click",()=>{if(q)q.value="";if(market)market.value="";if(sort)sort.value="relevance";limit=10;apply()});
+ if(more)more.addEventListener("click",()=>{limit+=10;apply()});
+ if(params.get("q")&&q)q.value=params.get("q");if(params.get("market")&&market)market.value=params.get("market");const hub={"forex.html":"Forex/CFD","futures.html":"Futures","crypto.html":"Crypto","perpetuals.html":"Perpetuals"}[location.pathname.split("/").pop()];if(hub&&market&&!params.get("market"))market.value=hub;apply();}
+function initChallenges(){const el=$("#challenge-table");if(!el)return;const q=$("#c-q"),market=$("#c-market"),steps=$("#c-steps"),maxFee=$("#c-maxfee"),minSize=$("#c-minsize"),sort=$("#c-sort"),count=$("#c-count");let limit=15;
+ function apply(){let list=PLANS.slice();const query=(q&&q.value||"").toLowerCase();
+  if(query)list=list.filter(p=>p.firmName.toLowerCase().includes(query)||p.name.toLowerCase().includes(query));
+  if(market&&market.value)list=list.filter(p=>p.market===market.value);
+  if(steps&&steps.value!=="")list=list.filter(p=>p.steps===parseInt(steps.value,10));
+  if(maxFee&&maxFee.value)list=list.filter(p=>p.fee<=num(maxFee.value));
+  if(minSize&&minSize.value)list=list.filter(p=>p.size>=num(minSize.value));
+  if(sort&&sort.value==="fee-asc")list.sort((a,b)=>a.fee-b.fee);if(sort&&sort.value==="fee-desc")list.sort((a,b)=>b.fee-a.fee);
+  if(sort&&sort.value==="size-desc")list.sort((a,b)=>b.size-a.size);if(sort&&sort.value==="split-desc")list.sort((a,b)=>b.profitSplitPct-a.profitSplitPct);
+  if(count)count.textContent=list.length+(fixtureMode?" fictional plans match (demo dataset)":" researched plans match (official sources, checked 2026-12-10; unverified fields labelled)");
+  renderPlanTable(el,list.slice(0,limit));const more=$("#c-more");if(more)more.hidden=list.length<=limit;}
+ [q,market,steps,maxFee,minSize,sort].forEach(x=>x&&x.addEventListener("input",()=>{limit=15;apply()}));
+ const reset=$("#c-reset");if(reset)reset.addEventListener("click",()=>{[q,maxFee,minSize].forEach(x=>x&&(x.value=""));[market,steps].forEach(x=>x&&(x.value=""));if(sort)sort.value="relevance";limit=15;apply()});
+ const more=$("#c-more");if(more)more.addEventListener("click",()=>{limit+=15;apply()});apply();}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-plan]");if(!b)return;const p=PLANS.find(x=>x.id===b.dataset.plan);const d=$("#plan-drawer");if(!p||!d)return;
+ d.innerHTML='<button class="btn btn-sm" type="button" id="drawer-close">Close</button><h2 style="margin-top:14px">'+esc(p.firmName)+'</h2><p class="muted">'+esc(p.name)+' · '+esc(p.market)+' · fictional demo plan</p>'+
+ [["Account size",money(p.size,p.currency)],["Steps",p.steps===0?"Instant":p.steps],["Profit targets",p.targets.length?p.targets.join("% / ")+"%":"—"],["Daily loss",p.dailyLossPct+"%"],["Max loss",p.maxLossPct+"% ("+p.drawdownType+")"],["Leverage / contracts",p.leverageOrContracts],["Profit split",p.profitSplitPct+"%"],["First payout",p.firstPayoutDays+" days"],["Payout cycle","Every "+p.payoutCycleDays+" days"],["Fee",money(p.fee,p.currency)+" · "+p.billing],["Activation fee",money(p.activationFee,p.currency)],["Reset fee",money(p.resetFee,p.currency)],["News trading",p.news],["EA / automation",p.ea],["Weekend holding",p.weekend],["Consistency",p.consistency],["Minimum trading days",p.minDays]].map(r=>'<p><b>'+esc(r[0])+':</b> '+esc(r[1])+'</p>').join("")+
+ '<p><a class="btn btn-gold btn-sm" href="challenge.html?plan='+esc(p.id)+'">Full challenge detail</a></p><div class="notice">Fictional plan for layout testing. There is no real purchase link. Real plans appear here only after verification against official terms.</div>';
+ d.classList.add("open");const c=$("#drawer-close");if(c)c.addEventListener("click",()=>{d.classList.remove("open");b.focus()});});
+/* firm profile */
+function profileFacts(f){const rows=[];
+ const add=(k,v)=>{if(v!=null&&v!==""&&!(Array.isArray(v)&&!v.length))rows.push([k,Array.isArray(v)?v.join(", "):v])};
+ add("Status",f.status);add("Country",f.country);add("Markets",f.markets);add("Platforms",f.platforms);
+ add("Account sizes",f.accountSizes);add("Challenge models",f.challengeModels);add("Prices from",f.priceFrom);
+ add("Profit target",f.profitTarget);add("Drawdown",f.drawdown);add("Profit split",f.profitSplit);
+ add("Payout conditions",f.payoutConditions);add("Max allocation",f.maxAllocation?money(f.maxAllocation):null);
+ add("Country availability",f.countryAvailability);if(f.challenges&&f.challenges.length){add("Programmes",f.challenges.map(c=>c.name));add("Account sizes",[...new Set(f.challenges.flatMap(c=>c.accountSizes||[]))].sort((a,b)=>a-b).map(n=>money(n)).join(', '))}
+ if(!rows.length)return '<p class="muted">No verified fields published yet.</p>';
+ return '<div class="table-wrap"><table class="data" style="min-width:480px"><tbody>'+rows.map(r=>'<tr><td><b>'+esc(r[0])+'</b></td><td>'+esc(r[1])+'</td></tr>').join("")+'</tbody></table></div>'+
+ ((f.sources&&f.sources.length)?'<p class="small muted">Official sources: '+f.sources.map(u=>{const url=typeof u==="string"?u:u.url;const label=typeof u==="string"?url.replace("https://",""):(u.label||url);return '<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(label)+'</a>'}).join(" · ")+'</p>':"");}
+
+function initProfile(){const el=$("#profile");if(!el)return;const slug=params.get("firm")||"ftmo";
+ const f=D.REAL_FIRMS.concat(D.fixtureFirms()).find(x=>x.slug===slug);
+ if(!f){el.innerHTML='<div class="card empty"><h2>Firm not found</h2><p>That profile does not exist in this build. <a href="firms.html">Browse the directory</a>.</p></div>';return}
+ const plans=PLANS.filter(p=>p.firmSlug===slug);
+ el.innerHTML='<div class="card"><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">'+(f.logo?'<img class="firm-logo" style="width:auto;height:56px;max-width:200px" src="'+esc(f.logo)+'" alt="'+esc(f.name)+' logo">':'<span class="monogram" style="width:56px;height:56px;font-size:20px">'+esc(f.monogram)+'</span>')+'<div><h1 style="font-size:32px">'+esc(f.name)+'</h1><p class="muted" style="margin:0">'+(f.officialSite?'Official site: <a href="'+esc(f.officialSite)+'" target="_blank" rel="noopener">'+esc(f.officialSite.replace("https://",""))+'</a> · ':"Fictional fixture firm · ")+'Verification status: <b>'+esc(f.verification.status)+'</b></p></div>'+
+ '<div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm" type="button" data-fav="'+esc(f.slug)+'">Save</button><label class="btn btn-sm"><input type="checkbox" data-compare="'+esc(f.slug)+'"> Compare</label><button class="btn btn-sm" type="button" data-copy="'+esc(location.href)+'">Copy profile link</button></div></div></div>'+
+ '<div class="tabs" role="tablist">'+["Overview","Plans","Rules","Payouts","Platforms & payments","Restrictions","Reviews","Public cases","FAQ","Corrections"].map((t,i)=>'<a href="#sec-'+i+'" class="'+(i===0?"active":"")+'">'+t+'</a>').join("")+'</div>'+
+ '<section class="card" id="sec-0"><h2>Overview</h2><p class="muted">'+(f.officialSite?"Researched from the firm\'s official sources. Only fields supported by an official source are shown; anything unknown stays explicitly unverified. No ratings, reviews or discounts are invented.":"Fictional fixture profile used to test layout and interactions. Not a real firm.")+'</p>'+profileFacts(f)+'<p><span class="badge">No verified reviews yet</span> <span class="badge">No verified offer</span>'+(f.verification&&f.verification.checkedAt?' <span class="badge green">Checked '+esc(f.verification.checkedAt)+'</span>':'')+'</p></section>'+
+ '<section class="section" id="sec-1"><h2>Plans</h2>'+(plans.length?'<div id="profile-plans"></div>':'<div class="card empty">No verified plans published yet. Plans appear only after checking official terms, with source and checked date.</div>')+'</section>'+
+ '<section class="card" id="sec-2"><h2>Rules</h2><p class="muted">No verified rule set published yet. When verified, every rule will state the plan it applies to, the source terms version and the checked date. See the <a href="rules.html">rules matrix</a> for definitions.</p></section>'+
+ '<section class="card" id="sec-3" style="margin-top:14px"><h2>Payout terms</h2><p class="muted">Not yet verified. First payout timing, cycle, minimum, methods and split will be published only with a source. Payouts are never guaranteed by Funded Case.</p></section>'+
+ '<section class="card" id="sec-4" style="margin-top:14px"><h2>Platforms, assets & payment methods</h2><p class="muted">'+(f.platforms.length?esc(f.platforms.join(", "))+" (fictional)":"Not yet verified.")+'</p></section>'+
+ '<section class="card" id="sec-5" style="margin-top:14px"><h2>Country restrictions</h2><p class="muted">Not yet verified. Always confirm eligibility for your country on the official site before paying any fee.</p></section>'+
+ '<section class="card" id="sec-6" style="margin-top:14px"><h2>Reviews</h2><p class="muted">No verified reviews yet for this firm on Funded Case. We do not import or invent review counts. <a href="reviews.html">How reviews will work</a>.</p></section>'+
+ '<section class="card" id="sec-7" style="margin-top:14px"><h2>Public cases</h2><p class="muted">No public cases for this firm. Demo case summaries use fictional firms only — see <a href="cases.html">case support</a>.</p></section>'+
+ '<section class="card" id="sec-8" style="margin-top:14px"><h2>FAQ</h2><p class="muted">Firm-specific FAQs will be added from verified sources. General questions are answered in the <a href="faq.html">FAQ</a>.</p></section>'+
+ '<section class="card" id="sec-9" style="margin-top:14px"><h2>Correction history</h2><p class="muted">No corrections recorded yet. Firms and traders can request a correction via <a href="corrections.html">corrections & appeals</a>; changes will be logged here with dates.</p></section>';
+ if(plans.length)renderPlanTable($("#profile-plans"),plans);syncCompareBoxes();}
+/* compare */
+function initCompare(){const el=$("#compare-out");if(!el)return;const fromUrl=(params.get("firms")||"").split(",").filter(Boolean);
+ let selected=fromUrl.length?fromUrl.slice(0,4):comp();
+ const all=D.REAL_FIRMS.concat(D.fixtureFirms());
+ function draw(){const firms=selected.map(s=>all.find(f=>f.slug===s)).filter(Boolean);
+  const picker='<div class="filters"><div class="field"><label for="cmp-add">Add a firm (max 4)</label><select id="cmp-add"><option value="">Choose…</option>'+all.map(f=>'<option value="'+esc(f.slug)+'">'+esc(f.name)+'</option>').join("")+'</select></div>'+
+  '<label class="checks"><label><input type="checkbox" id="cmp-diff"> Differences only</label></label><button class="btn btn-sm" type="button" id="cmp-share">Copy share link</button><button class="btn btn-sm" type="button" onclick="window.print()">Print</button></div>';
+  if(firms.length<2){el.innerHTML=picker+'<div class="card empty"><h3>Select at least 2 firms to compare</h3><p>Use the compare checkboxes in the directory, or add firms above. Your selection is saved in this browser.</p></div>';bind();return}
+  const rows=[["Verification status",f=>f.verification.status],["Market",f=>f.markets.length?f.markets.join(", "):f.marketHint+" (unverified)"],["Jurisdiction",f=>f.jurisdiction||"Not yet verified"],["Years operating",f=>f.yearsOperating||"—"],["Assets",f=>f.assets.length?f.assets.join(", "):"Not yet verified"],["Platforms",f=>f.platforms.length?f.platforms.join(", "):"Not yet verified"],["Max allocation",f=>f.maxAllocation?money(f.maxAllocation):"Not yet verified"],["Promotion",f=>f.promotion||"No verified offer"],["Reviews",f=>"No verified reviews yet"],["Official site",f=>f.officialSite||"Fictional — none"]];
+  el.innerHTML=picker+'<div class="table-wrap"><table class="data"><thead><tr><th>Field</th>'+firms.map(f=>'<th>'+esc(f.name)+' <button class="btn btn-sm" type="button" data-remove="'+esc(f.slug)+'">Remove</button></th>').join("")+"</tr></thead><tbody>"+
+   rows.map(r=>{const vals=firms.map(r[1]);const same=vals.every(v=>String(v)===String(vals[0]));return '<tr data-same="'+same+'"><td><b>'+esc(r[0])+"</b></td>"+vals.map(v=>"<td>"+esc(v)+"</td>").join("")+"</tr>"}).join("")+"</tbody></table></div>"+
+   '<p class="muted small">Missing means not yet verified. “Not applicable” is used only where a field cannot apply. Firm comparison is separate from plan comparison on the challenges page.</p>';bind();}
+ function bind(){const add=$("#cmp-add");if(add)add.addEventListener("change",()=>{if(!add.value)return;if(selected.length>=4){toast("Compare holds up to 4 firms.");return}if(!selected.includes(add.value))selected.push(add.value);store.set("compare",selected);renderTray();draw()});
+  $$("[data-remove]").forEach(b=>b.addEventListener("click",()=>{selected=selected.filter(s=>s!==b.dataset.remove);store.set("compare",selected);renderTray();draw()}));
+  const diff=$("#cmp-diff");if(diff)diff.addEventListener("change",()=>{$$("#compare-out tr[data-same='true']").forEach(tr=>tr.style.display=diff.checked?"none":"")});
+  const share=$("#cmp-share");if(share)share.addEventListener("click",()=>{const url=location.origin+location.pathname+"?firms="+selected.join(",");if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>toast("Share link copied")).catch(()=>toast(url));else toast(url)});}
+ draw();}
+/* calculators */
+function initCalcs(){$$("[data-calc]").forEach(form=>{const kind=form.dataset.calc.replace(/-([a-z])/g,(m,c)=>c.toUpperCase());const out=$("[data-calc-out]",form.parentElement)||$("#calc-out");
+ form.addEventListener("submit",e=>{e.preventDefault();const data={};$$("input,select",form).forEach(i=>data[i.name]=i.value);
+  const r=CALC[kind](data);if(!out)return;
+  if(r.error){out.innerHTML='<div class="notice" role="alert">'+esc(r.error)+"</div>";return}
+  out.innerHTML='<div class="card"><h3>Result</h3>'+Object.keys(r).map(k=>'<p><b>'+esc(k.replace(/([A-Z])/g," $1"))+':</b> '+(typeof r[k]==="boolean"?(r[k]?"Yes — within limit":"No — exceeds limit"):typeof r[k]==="number"?(Math.abs(r[k])>=100?money(r[k],data.currency):r[k].toFixed(4).replace(/0+$/,"").replace(/\.$/,"")):esc(r[k]))+"</p>").join("")+
+  '<p class="muted small">Check the formula and worked example on this page. Inputs are yours; Funded Case does not verify them against any firm.</p></div>';});});}
+/* journal + payout tracker */
+function initJournal(){const form=$("#journal-form");if(!form)return;const list=()=>store.get("journal",[]);
+ function draw(){const rows=list();const el=$("#journal-out");if(!el)return;const wins=rows.filter(r=>r.pnl>0),losses=rows.filter(r=>r.pnl<0);
+  const grossWin=wins.reduce((a,r)=>a+r.pnl,0),grossLoss=Math.abs(losses.reduce((a,r)=>a+r.pnl,0));
+  el.innerHTML=rows.length?'<p><b>'+rows.length+'</b> trades · Win rate <b>'+(rows.length?Math.round(wins.length/rows.length*100):0)+'%</b> · Profit factor <b>'+(grossLoss?(grossWin/grossLoss).toFixed(2):"—")+'</b> · Net <b>'+money(rows.reduce((a,r)=>a+r.pnl,0))+'</b></p>'+
+   '<div class="table-wrap"><table class="data"><thead><tr><th>Date</th><th>Symbol</th><th>Result</th><th>Note</th><th></th></tr></thead><tbody>'+rows.map((r,i)=>"<tr><td>"+esc(r.date)+"</td><td>"+esc(r.symbol)+"</td><td>"+money(r.pnl)+"</td><td>"+esc(r.note)+'</td><td><button class="btn btn-sm" type="button" data-journal-delete="'+i+'">Delete</button></td></tr>').join("")+"</tbody></table></div>"+
+   '<p><button class="btn btn-sm" type="button" id="journal-csv">Export CSV</button></p>'
+   :'<div class="card empty">No journal entries yet in this browser. Add your first trade above.</div>';
+  $$("[data-journal-delete]",el).forEach(b=>b.addEventListener("click",()=>{const rows2=list();rows2.splice(parseInt(b.dataset.journalDelete,10),1);store.set("journal",rows2);draw();toast("Journal entry deleted")}));const csv=$("#journal-csv");if(csv)csv.addEventListener("click",()=>{const text="date,symbol,pnl,note\n"+rows.map(r=>[r.date,r.symbol,r.pnl,JSON.stringify(r.note)].join(",")).join("\n");
+   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/csv"}));a.download="funded-case-journal.csv";a.click();});}
+ form.addEventListener("submit",e=>{e.preventDefault();const pnl=num($("#j-pnl").value);if(isNaN(pnl)){toast("Enter a numeric result, positive or negative.");return}
+  const rows=list();rows.push({date:$("#j-date").value||new Date().toISOString().slice(0,10),symbol:$("#j-symbol").value.trim()||"—",pnl:pnl,note:$("#j-note").value.trim()});store.set("journal",rows);form.reset();draw();toast("Journal entry saved in this browser")});draw();}
+function initPayoutTracker(){const form=$("#payout-form");if(!form)return;const list=()=>store.get("payouts",[]);
+ function draw(){const rows=list();const el=$("#payout-out");if(!el)return;
+  el.innerHTML=rows.length?'<div class="table-wrap"><table class="data"><thead><tr><th>Requested</th><th>Firm (your record)</th><th>Amount</th><th>Status</th></tr></thead><tbody>'+
+   rows.map(r=>"<tr><td>"+esc(r.date)+"</td><td>"+esc(r.firm)+"</td><td>"+money(r.amount,r.currency)+"</td><td>"+esc(r.status)+"</td></tr>").join("")+"</tbody></table></div>"
+   :'<div class="card empty">No payout requests recorded yet in this browser.</div>';}
+ form.addEventListener("submit",e=>{e.preventDefault();const amt=num($("#p-amount").value);if(!(amt>0)){toast("Enter an amount above zero.");return}
+  const rows=list();rows.push({date:$("#p-date").value||new Date().toISOString().slice(0,10),firm:$("#p-firm").value.trim(),amount:amt,currency:$("#p-currency").value,status:$("#p-status").value});store.set("payouts",rows);form.reset();draw();toast("Payout record saved in this browser")});draw();}
+/* matcher */
+function initMatcher(){const form=$("#match-form");if(!form)return;form.addEventListener("submit",e=>{e.preventDefault();
+ const market=$("#m-market").value,steps=$("#m-steps").value,maxFee=num($("#m-budget").value),minSize=num($("#m-size").value);
+ let list=PLANS.filter(p=>(!market||p.market===market)&&(steps===""||p.steps===parseInt(steps,10))&&(!maxFee||p.fee<=maxFee)&&(!minSize||p.size>=minSize));
+ list=list.slice(0,6);const out=$("#match-out");
+ out.innerHTML='<h2>Shortlist from researched programmes</h2><p class="muted">Rule-based matcher — not AI, not a recommendation. It filters researched programmes by your preferences. Commission never affects order. Confirm terms on the official site.</p>'+
+  (list.length?'<div id="match-plans"></div>':'<div class="card empty">No researched plans match all of those preferences. Loosen the budget or size and try again.</div>');
+ if(list.length)renderPlanTable($("#match-plans"),list);});}
+/* cases */
+function initCases(){const form=$("#case-form");const track=$("#case-track-form");
+ if(form)form.addEventListener("submit",e=>{e.preventDefault();
+  if(!$("#case-consent-contact").checked){toast("Please confirm whether we may contact the firm in this demo.");return}
+  const ref="FC-DEMO-"+Math.floor(1000+Math.random()*9000);
+  const cases=store.get("cases",[]);cases.push({ref:ref,firm:$("#case-firm").value,category:$("#case-category").value,stage:0,amount:num($("#case-amount").value)||0,currency:$("#case-currency").value,opened:new Date().toISOString().slice(0,10),deadline:"Set after screening (demo)",summary:"Your local demo case. Nothing was sent anywhere."});
+  store.set("cases",cases);const out=$("#case-out");out.innerHTML='<div class="notice"><b>Demo case created:</b> '+esc(ref)+'. Saved only in this browser. In production this reference would be server-generated and tied to your authenticated account — never look cases up by a predictable ID alone. <a href="cases.html?ref='+esc(ref)+'">Track it</a></div>';form.reset();});
+ function showCase(ref){const out=$("#case-track-out");if(!out)return;const all=D.DEMO_CASES.concat(store.get("cases",[]));const c=all.find(x=>x.ref.toLowerCase()===String(ref||"").toLowerCase());
+  if(!c){out.innerHTML='<div class="card empty">No demo case with that reference in this browser. Try FC-DEMO-1001.</div>';return}
+  out.innerHTML='<div class="card"><h3>'+esc(c.ref)+' · '+esc(c.firm)+'</h3><p class="muted">'+esc(c.category)+' · '+money(c.amount,c.currency)+' · opened '+esc(c.opened)+' · firm reply deadline: '+esc(c.deadline)+'</p><p>'+esc(c.summary)+'</p>'+
+   '<ol class="timeline">'+D.CASE_STAGES.map((s,i)=>'<li class="'+(i<=c.stage?"done":"")+'"><b>'+esc(s)+'</b>'+(i===c.stage?' <span class="badge gold">Current stage</span>':"")+"</li>").join("")+"</ol>"+
+   '<p class="muted small">Non-response by a firm does not by itself prove wrongdoing. Outcomes are never guaranteed. You may request a correction or appeal a closure in the production workflow; in this demo, note it in your chronology.</p></div>';}
+ if(track)track.addEventListener("submit",e=>{e.preventDefault();showCase($("#case-ref").value.trim())});
+ if(params.get("ref")){const i=$("#case-ref");if(i)i.value=params.get("ref");showCase(params.get("ref"));}
+ const demo=$("#demo-cases");if(demo)demo.innerHTML=D.DEMO_CASES.map(c=>'<div class="card"><span class="badge amber">Fictional demo summary</span><h3 style="margin-top:8px">'+esc(c.ref)+' · '+esc(c.firm)+'</h3><p class="muted">'+esc(c.summary)+'</p><p class="small">Stage: <b>'+esc(D.CASE_STAGES[c.stage])+'</b> · <a href="cases.html?ref='+esc(c.ref)+'">View timeline</a></p></div>').join("");}
+/* generic demo forms, newsletter, auth modal, portal */
+function initForms(){$$("[data-demo-form]").forEach(f=>f.addEventListener("submit",e=>{e.preventDefault();const out=$("[data-form-out]",f.parentElement);
+  const msg=f.dataset.demoForm;if(out)out.innerHTML='<div class="notice" role="status">'+esc(msg)+"</div>";toast("Demo only — nothing was sent");f.reset();}));
+ const modal=$("#auth-modal");let lastFocus=null;
+ $$("[data-auth]").forEach(b=>b.addEventListener("click",()=>{if(!modal)return;lastFocus=document.activeElement;modal.classList.add("open");const i=$("#auth-name");if(i)i.focus()}));
+ if(modal){modal.addEventListener("click",e=>{if(e.target===modal){modal.classList.remove("open");if(lastFocus)lastFocus.focus()}});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.contains("open")){modal.classList.remove("open");if(lastFocus)lastFocus.focus()}});
+  const f=$("#auth-form");if(f)f.addEventListener("submit",e=>{e.preventDefault();store.set("demoUser",{name:$("#auth-name").value.trim(),role:"trader"});modal.classList.remove("open");toast("Demo account created in this browser. Opening demo portals…");setTimeout(()=>location.href="demo-portals.html",600)});}}
+function initPortal(){const el=$("#portal-session");if(!el)return;const s=store.get("portalSession",null);
+ const du=store.get("demoUser",null);el.innerHTML=(du?'<span class="badge gold">Demo account</span> '+esc(du.name)+' <button class="btn btn-sm" type="button" id="demo-signout">Sign out</button> ':'')+(s?'<span class="badge gold">Demo session</span> Signed in as <b>'+esc(s.role)+'</b> (simulated, this browser only) · <a href="demo-portals.html">Switch portal</a> · <button class="btn btn-sm" type="button" id="portal-logout">Log out of demo</button>'
+ :'<span class="badge amber">No demo session</span> <a href="demo-portals.html">Choose a demo portal</a>');
+ const so=$("#demo-signout");if(so)so.addEventListener("click",()=>{store.set("demoUser",null);store.set("portalSession",null);toast("Signed out of demo account");initPortal()});const lo=$("#portal-logout");if(lo)lo.addEventListener("click",()=>{store.set("portalSession",null);store.set("demoUser",null);toast("Demo session cleared");initPortal()});
+ $$("[data-enter-portal]").forEach(b=>b.addEventListener("click",()=>{store.set("portalSession",{role:b.dataset.enterPortal,started:new Date().toISOString()});location.href=b.dataset.href;}));}
+function initFavourites(){const el=$("#fav-table");if(!el)return;const list=D.REAL_FIRMS.concat(D.fixtureFirms()).filter(f=>favs().includes(f.slug));
+ renderFirmTable(el,list);if(!list.length)el.innerHTML='<div class="card empty"><h3>No favourites yet</h3><p>Save firms from the directory and they will appear here, in this browser only.</p><a class="btn btn-gold" href="firms.html">Browse firms</a></div>';}
+function initArticle(){const el=$("#article");if(!el)return;const a=D.ARTICLES.find(x=>x.slug===params.get("slug"))||D.ARTICLES[0];
+ const words=a.body.join(" ").split(/\s+/).length;
+ el.innerHTML='<p class="eyebrow">'+esc(a.topic)+'</p><h1>'+esc(a.title)+'</h1><p class="muted">'+esc(a.date)+' · '+Math.max(1,Math.round(words/200))+' min read · Funded Case editorial (original content)</p>'+
+ '<img class="hero-img" src="assets/images/'+esc(a.img)+'.webp" alt="" width="1920" height="1280" loading="lazy">'+
+ a.body.map(p=>"<p>"+esc(p)+"</p>").join("")+
+ '<h2>Related reading</h2><div class="grid g3">'+D.ARTICLES.filter(x=>x.slug!==a.slug).slice(0,3).map(x=>'<div class="card"><span class="badge">'+esc(x.topic)+'</span><h3 style="margin-top:8px"><a href="article.html?slug='+esc(x.slug)+'">'+esc(x.title)+"</a></h3></div>").join("")+"</div>";}
+function initChallengeDetail(){const el=$("#challenge-detail");if(!el)return;const plan=PLANS.find(x=>x.id===params.get("plan"))||PLANS[0];
+ el.innerHTML='<p class="eyebrow">Challenge detail · fictional demo plan</p><h1>'+esc(plan.firmName)+' — '+esc(plan.name)+'</h1>'+
+ '<div class="demo-banner">'+(fixtureMode?'Fictional plan for layout testing. No real purchase link exists.':'Researched from official firm sources, checked 2026-12-10. Confirm current pricing and terms on the official site before buying; unverified fields are labelled.')+'</div>'+
+ '<div class="grid g2"><div class="card"><h2>Pricing & phases</h2>'+[["Fee",money(plan.fee,plan.currency)],["Billing",plan.billing],["Activation fee",money(plan.activationFee,plan.currency)],["Reset fee",money(plan.resetFee,plan.currency)],["Account size",money(plan.size,plan.currency)],["Steps",plan.steps===0?"Instant":plan.steps],["Profit targets",plan.targets.length?plan.targets.join("% / ")+"%":"—"],["Minimum days",plan.minDays]].map(r=>'<p><b>'+esc(r[0])+':</b> '+esc(r[1])+'</p>').join("")+'</div>'+
+ '<div class="card"><h2>Rules & payout</h2>'+[["Daily loss",plan.dailyLossPct+"%"],["Max loss",plan.maxLossPct+"% ("+plan.drawdownType+")"],["Leverage / contracts",plan.leverageOrContracts],["Profit split",plan.profitSplitPct+"%"],["First payout",plan.firstPayoutDays+" days"],["Payout cycle","Every "+plan.payoutCycleDays+" days"],["News",plan.news],["EA",plan.ea],["Weekend",plan.weekend],["Consistency",plan.consistency]].map(r=>'<p><b>'+esc(r[0])+':</b> '+esc(r[1])+'</p>').join("")+'</div></div>'+
+ '<p style="margin-top:16px"><a class="btn btn-gold" href="challenges.html">Back to challenges</a> <a class="btn" href="compare.html">Compare firms</a></p>';}
+
+/* ---- V2.1: announcement config, nav active, home tiles, portals ---- */
+function siteConfig(){return store.get("siteConfig",{announcement:"",announcementOn:false})}
+
+/* Market ticker: real public feeds (ECB reference via Frankfurter, gold-api metals, Coinbase crypto spot). Cached 5 min. */
+async function initTicker(tt){
+ const fmt=(v,d)=>Number(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+ const render=(rows,note)=>{const item='<span class="demo-tag">MARKETS</span>'+rows.map(r=>'<span><b>'+r[0]+'</b> '+r[1]+'</span>').join("")+'<span class="ticker-note">'+note+'</span>';tt.innerHTML=item+item};
+ const cached=store.get("tickerCache",null);
+ if(cached&&Date.now()-cached.at<300000){render(cached.rows,cached.note);return}
+ render([["EUR/USD","…"],["GBP/USD","…"],["USD/JPY","…"],["XAU/USD","…"],["BTC/USD","…"]],"Loading market prices…");
+ try{
+  const get=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+  const [fxR,xauR,xagR,btcR,ethR]=await Promise.allSettled([
+   get("https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR,GBP,JPY,AUD,CAD,CHF,NZD"),
+   get("https://api.gold-api.com/price/XAU"),
+   get("https://api.gold-api.com/price/XAG"),
+   get("https://api.coinbase.com/v2/prices/BTC-USD/spot"),
+   get("https://api.coinbase.com/v2/prices/ETH-USD/spot")]);
+  const rows=[];let fxDate="";
+  if(fxR.status==="fulfilled"&&fxR.value.rates){const R=fxR.value.rates;fxDate=fxR.value.date;
+   rows.push(["EUR/USD",fmt(1/R.EUR,4)],["GBP/USD",fmt(1/R.GBP,4)],["USD/JPY",fmt(R.JPY,2)],
+   ["AUD/USD",fmt(1/R.AUD,4)],["USD/CAD",fmt(R.CAD,4)],["USD/CHF",fmt(R.CHF,4)],["NZD/USD",fmt(1/R.NZD,4)])}
+  if(xauR.status==="fulfilled"&&xauR.value.price)rows.push(["XAU/USD",fmt(xauR.value.price,2)]);
+  if(xagR.status==="fulfilled"&&xagR.value.price)rows.push(["XAG/USD",fmt(xagR.value.price,2)]);
+  if(btcR.status==="fulfilled"&&btcR.value.data)rows.push(["BTC/USD",fmt(btcR.value.data.amount,0)]);
+  if(ethR.status==="fulfilled"&&ethR.value.data)rows.push(["ETH/USD",fmt(ethR.value.data.amount,0)]);
+  if(!rows.length)throw new Error("all feeds unavailable");
+  const note=(fxDate?"Forex: ECB reference "+fxDate+" · ":"")+"Metals & crypto: live spot";
+  store.set("tickerCache",{at:Date.now(),rows,note});render(rows,note);
+ }catch(e){render([["EUR/USD","—"],["XAU/USD","—"],["BTC/USD","—"]],"Market feed temporarily unavailable")}
 }
-function applyFirms(){const el=$('#dir-results');if(!el)return;const q=($('#dir-q').value||'').toLowerCase(),model=$('#dir-model').value,size=+($('#dir-size').value||0),sort=$('#dir-sort').value;const dds=$$('.chip[data-dd].on').map(c=>c.dataset.dd);
-  let list=FIRMS.filter(f=>(!q||(f.name+' '+f.tag).toLowerCase().includes(q))&&(!model||f.models.includes(model))&&(!size||f.sizes.includes(size))&&(!dds.length||dds.every(d=>d==='news'?f.news.toLowerCase().startsWith('allowed'):d==='ea'?f.ea.toLowerCase().startsWith('allowed'):d==='weekend'?f.weekend.toLowerCase().includes('allowed'):true)));
-  if(sort==='fee')list.sort((a,b)=>a.feeFrom-b.feeFrom);else if(sort==='split')list.sort((a,b)=>parseInt(b.split)-parseInt(a.split));else if(sort==='size')list.sort((a,b)=>Math.max(...b.sizes)-Math.max(...a.sizes));else if(sort==='recent')list.sort((a,b)=>b.reviews-a.reviews);else list.sort((a,b)=>b.score-a.score);
-  $('#dir-count').textContent=list.length+' firm'+(list.length===1?'':'s')+' listed';
-  el.innerHTML=list.length?list.map(firmCard).join(''):'<p>No firms match these filters. Try clearing a filter.</p>';initReveal()}
-/* ---- Firm profile ---- */
-function initFirm(){const slug=new URLSearchParams(location.search).get('firm');const f=firmBySlug(slug)||FIRMS[0];const el=$('#firm-profile');if(!el)return;
-  document.title=f.name+' review, rules & payouts — Funded Case';
-  el.innerHTML='<div class="firm-top"><div class="avatar" style="width:72px;height:72px;font-size:24px">'+esc(f.name.slice(0,2).toUpperCase())+'</div><div><h1 style="font-size:32px">'+esc(f.name)+'</h1><p class="lead">'+esc(f.tag)+'</p><div><span class="stars">'+stars(f.score)+'</span> <b>'+f.score.toFixed(1)+'</b> · '+f.reviews.toLocaleString()+' sample reviews</div></div></div>'+sampleNote(f)+
-  '<div class="tabs"><button class="tab on" data-tab="t-overview">Overview</button><button class="tab" data-tab="t-rules">Rules</button><button class="tab" data-tab="t-payout">Payouts</button><button class="tab" data-tab="t-reviews">Reviews</button><button class="tab" data-tab="t-cases">Cases</button><button class="tab" data-tab="t-faq">FAQ</button></div>'+
-  '<div class="tabpane on" id="t-overview"><p>'+esc(f.desc)+'</p><div class="meta" style="grid-template-columns:repeat(3,1fr);margin-top:16px"><span>Platforms<br><b>'+esc(f.platforms.join(', '))+'</b></span><span>Payout methods<br><b>'+esc(f.payments.join(', '))+'</b></span><span>Countries<br><b>'+esc(f.countries)+'</b></span><span>Profit split<br><b>'+esc(f.split)+'</b></span><span>Scaling<br><b>'+esc(f.scaling)+'</b></span><span>Last checked<br><b>'+esc(f.lastChecked)+'</b></span></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><a class="btn btn-gold" href="'+esc(f.site)+'" target="_blank" rel="noopener sponsored">Visit official site →</a><button class="btn btn-dark" onclick="FC.toggleCompare(\''+f.slug+'\')">＋ Add to compare</button><button class="btn btn-ghost" onclick="FC.toggleSave(\''+f.slug+'\')">♡ Save firm</button></div>'+affiliateNote()+'</div>'+
-  '<div class="tabpane" id="t-rules"><h3>Challenge models</h3><p>'+esc(f.models.join(' · '))+'</p><div class="tbl-wrap" style="margin-top:14px"><table><tr><th>Rule</th><th>Value (sample)</th></tr><tr><td>Profit target</td><td>'+esc(f.profitTarget)+'</td></tr><tr><td>Daily drawdown</td><td>'+esc(f.dailyDD)+'</td></tr><tr><td>Maximum drawdown</td><td>'+esc(f.maxDD)+' — '+esc(f.ddType)+'</td></tr><tr><td>News trading</td><td>'+esc(f.news)+'</td></tr><tr><td>EA / automated</td><td>'+esc(f.ea)+'</td></tr><tr><td>Weekend holding</td><td>'+esc(f.weekend)+'</td></tr></table></div><h3 style="margin-top:20px">Key rules</h3><ul style="padding-left:20px;color:var(--muted)">'+f.rules.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul>'+sampleNote(f)+'</div>'+
-  '<div class="tabpane" id="t-payout"><div class="meta" style="grid-template-columns:repeat(2,1fr)"><span>Profit split<br><b>'+esc(f.split)+'</b></span><span>Payout cycle<br><b>'+esc(f.payoutCycle)+'</b></span><span>First payout<br><b>'+esc(f.firstPayout)+'</b></span><span>Methods<br><b>'+esc(f.payments.join(', '))+'</b></span></div><p style="color:var(--muted)">Payout terms are set by the firm and can change. Confirm the current policy, minimum payout and KYC requirements on the official site before you request a payout.</p></div>'+
-  '<div class="tabpane" id="t-reviews"><p style="color:var(--muted)">Sample reviews for this demo build. Real, verified reviews will appear here once review verification is live.</p><div class="grid g2" style="margin-top:14px"><div class="card"><span class="stars">'+stars(f.score)+'</span> <b>'+f.score.toFixed(1)+'/5</b><p style="margin-top:8px">Sample review text — illustrative only. “Clear rules and a payout that arrived within the stated window.”</p><small>Sample trader · '+esc(f.lastChecked)+'</small></div><div class="card"><span class="stars">★★★★☆</span> <b>4/5</b><p style="margin-top:8px">Sample review text — illustrative only. “Support answered quickly, but the dashboard could be clearer.”</p><small>Sample trader · '+esc(f.lastChecked)+'</small></div></div><a class="btn btn-dark" style="margin-top:16px" href="reviews.html">Write a review</a></div>'+
-  '<div class="tabpane" id="t-cases">'+(f.cases.length?f.cases.map(c=>'<div class="card" style="margin-bottom:12px"><b>'+esc(c.id)+' — '+esc(c.cat)+'</b> <span class="badge '+(c.status==='Resolved'?'green':c.status==='Unresolved'?'red':'')+'">'+esc(c.status)+'</span><p style="margin-top:8px">'+esc(c.summary)+'</p></div>').join(''):'<p>No public case summaries for this firm yet.</p>')+'<h3 style="margin-top:18px">Company responses</h3>'+(f.responses.length?f.responses.map(r=>'<p style="color:var(--muted)">“'+esc(r)+'”</p>').join(''):'<p style="color:var(--muted)">No company response published yet.</p>')+'</div>'+
-  '<div class="tabpane" id="t-faq">'+f.faq.map(x=>'<h4 style="margin-top:14px">'+esc(x[0])+'</h4><p style="color:var(--muted)">'+esc(x[1])+'</p>').join('')+'</div>'+
-  '<p style="margin-top:20px;font-size:13px;color:var(--muted)">Correction history: profile created 2026-12-09 as sample data. If any figure is wrong, contact us and we will correct it transparently.</p>';
-  $$('#firm-profile .tab').forEach(t=>t.addEventListener('click',()=>{$$('#firm-profile .tab').forEach(x=>x.classList.remove('on'));$$('#firm-profile .tabpane').forEach(x=>x.classList.remove('on'));t.classList.add('on');$('#'+t.dataset.tab)?.classList.add('on')}));
+function initChrome(){const tt=$("#ticker-track");if(tt){initTicker(tt)}
+ const cfg=siteConfig();const bar=$("#announcement-bar");
+ if(bar&&cfg.announcementOn&&cfg.announcement){bar.textContent=cfg.announcement;bar.hidden=false}
+ const here=location.pathname.split("/").pop()||"index.html";
+ $$(".bottom-nav a").forEach(a=>{if(a.getAttribute("href")===here)a.classList.add("active")});
+ const sf=$("#stat-firms"),sf2=$("#stat-firms2");if(sf)sf.textContent=D.REAL_FIRMS.length;if(sf2)sf2.textContent=D.REAL_FIRMS.length;
+ const ho=$("#home-offers");if(ho){ho.innerHTML=D.REAL_FIRMS.slice(0,10).map(f=>
+  '<div class="offer-card offer-tile">'+(f.logo?'<img class="firm-logo wide" src="'+esc(f.logo)+'" alt="'+esc(f.name)+' logo" loading="lazy">':'<span class="monogram">'+esc(f.monogram)+'</span>')+
+  '<b>'+esc(f.name)+'</b><span class="badge">No verified offer yet</span><span class="muted small">'+esc((f.markets&&f.markets.join(" · "))||f.marketHint||"")+'</span>'+
+  '<a class="btn btn-sm" href="firm.html?firm='+esc(f.slug)+'">View profile</a></div>').join("")}}
+function portalTable(rows){return '<div class="table-wrap"><table class="data" style="min-width:560px"><tbody>'+rows.map(r=>'<tr data-row>'+r.map(c=>'<td>'+c+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>'}
+function initPortalEnhance(){const el=$("#portal-enhance");if(!el)return;const role=el.dataset.portal||"";
+ const cfg=siteConfig();const prefs=store.get("portalPrefs",{alerts:true,digest:"Weekly"});
+ let h='<div class="card" style="margin-top:14px"><h2>Management (demo, persists in this browser)</h2>'+
+ '<div class="portal-tools"><input type="search" id="portal-filter" placeholder="Filter table rows…" aria-label="Filter rows"></div>';
+ if(role==="Admin"||role==="Super Admin"){
+  h+='<form id="announce-form"><div class="field"><label for="announce-text">Homepage announcement</label>'+
+  '<input id="announce-text" value="'+esc(cfg.announcement)+'" placeholder="e.g. Verified firm data now live"></div>'+
+  '<label class="small"><input type="checkbox" id="announce-on" '+(cfg.announcementOn?"checked":"")+'> Show announcement bar site-wide</label>'+
+  '<p><button class="btn btn-gold btn-sm" type="submit">Save & publish (demo)</button> <a class="btn btn-sm" href="index.html">Preview homepage</a></p></form>';
+ }
+ if(role==="Super Admin"){
+  const roles=store.get("roleFlags",{Support:true,Admin:true,Partner:true});
+  h+='<h3>Role access (simulated)</h3>'+Object.keys(roles).map(r=>'<label class="small" style="display:block;margin:6px 0"><input type="checkbox" data-role-flag="'+r+'" '+(roles[r]?"checked":"")+'> '+r+' portal enabled</label>').join("");
+ }
+ if(role==="Trader"){
+  h+='<form id="trader-prefs"><label class="small" style="display:block"><input type="checkbox" id="pref-alerts" '+(prefs.alerts?"checked":"")+'> Payout & case alerts (demo)</label>'+
+  '<div class="field" style="margin-top:8px"><label for="pref-digest">Digest</label><select id="pref-digest">'+["Daily","Weekly","Off"].map(o=>'<option '+(prefs.digest===o?"selected":"")+'>'+o+'</option>').join("")+'</select></div>'+
+  '<p><button class="btn btn-gold btn-sm" type="submit">Save preferences</button></p></form>';
+ }
+ if(role==="Firm representative"){
+  h+='<form id="partner-reply"><div class="field"><label for="reply-text">Draft case reply (fictional case FC-DEMO-1001)</label>'+
+  '<textarea id="reply-text" rows="3" placeholder="Write a response draft…">'+esc(store.get("partnerDraft",""))+'</textarea></div>'+
+  '<p><button class="btn btn-gold btn-sm" type="submit">Save draft</button></p></form>';
+ }
+ const rows=(D.DEMO_CASES||[]).map(c=>['<b>'+esc(c.ref)+'</b>',esc(c.firm),esc(c.category),esc((D.CASE_STAGES||[])[c.stage]||""),'<button class="btn btn-sm" type="button" data-case-action="'+esc(c.ref)+'">Advance stage (demo)</button>']);
+ h+='<h3 style="margin-top:16px">Demo case queue</h3>'+portalTable(rows)+
+ '<p class="muted small">Actions save to this browser only. Browser-local permissions are simulated — not real security.</p></div>';
+ el.innerHTML=h;
+ const filter=$("#portal-filter");if(filter)filter.addEventListener("input",()=>{const q=filter.value.toLowerCase();$$("[data-row]",el).forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?"":"none")});
+ const af=$("#announce-form");if(af)af.addEventListener("submit",e=>{e.preventDefault();store.set("siteConfig",{announcement:$("#announce-text").value.trim(),announcementOn:$("#announce-on").checked});initChrome();toast("Announcement saved — check the homepage (demo)")});
+ $$("[data-role-flag]",el).forEach(c=>c.addEventListener("change",()=>{const r=store.get("roleFlags",{Support:true,Admin:true,Partner:true});r[c.dataset.roleFlag]=c.checked;store.set("roleFlags",r);toast(c.dataset.roleFlag+" portal "+(c.checked?"enabled":"disabled")+" (simulated)")}));
+ const tp=$("#trader-prefs");if(tp)tp.addEventListener("submit",e=>{e.preventDefault();store.set("portalPrefs",{alerts:$("#pref-alerts").checked,digest:$("#pref-digest").value});toast("Preferences saved in this browser")});
+ const pr=$("#partner-reply");if(pr)pr.addEventListener("submit",e=>{e.preventDefault();store.set("partnerDraft",$("#reply-text").value);toast("Draft saved in this browser")});
+ $$("[data-case-action]",el).forEach(b=>b.addEventListener("click",()=>{const log=store.get("caseActions",[]);log.push({ref:b.dataset.caseAction,at:new Date().toISOString()});store.set("caseActions",log);b.textContent="Stage advanced ✓";b.disabled=true;toast("Demo action logged for "+b.dataset.caseAction)}));
 }
-/* ---- Compare ---- */
-function initCompare(){renderCompare();$('#cmp-print')?.addEventListener('click',()=>window.print());$('#cmp-share')?.addEventListener('click',()=>{const u=location.origin+location.pathname+'?firms='+getCompare().join(',');(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Comparison link copied.')).catch(()=>prompt('Copy this link:',u))})}
-function renderCompare(){const el=$('#compare-table');if(!el)return;const params=new URLSearchParams(location.search);if(params.get('firms'))store.set('compare',params.get('firms').split(',').filter(s=>firmBySlug(s)).slice(0,4));
-  const sel=getCompare().map(firmBySlug).filter(Boolean);
-  $('#compare-picker').innerHTML=FIRMS.map(f=>'<button class="chip '+(sel.includes(f)?'on':'')+'" onclick="FC.toggleCompare(\''+f.slug+'\');setTimeout(renderCompare,50)">'+esc(f.name)+'</button>').join('');
-  if(sel.length<2){el.innerHTML='<p>Select at least 2 firms to compare (up to 4). Use the buttons above, or the ＋ Compare button on any firm card.</p>';return}
-  const rows=[['Challenge model',f=>f.models.join(', ')],['Account sizes',f=>f.sizes.map(money).join(', ')],['Starting fee (sample)',f=>money(f.feeFrom)+'*'],['Profit target',f=>f.profitTarget],['Daily drawdown',f=>f.dailyDD],['Maximum drawdown',f=>f.maxDD],['Drawdown type',f=>f.ddType],['Profit split',f=>f.split],['Payout cycle',f=>f.payoutCycle],['First payout',f=>f.firstPayout],['News trading',f=>f.news],['EA policy',f=>f.ea],['Weekend holding',f=>f.weekend],['Scaling',f=>f.scaling],['Platforms',f=>f.platforms.join(', ')],['Review score (sample)',f=>f.score.toFixed(1)+' ('+f.reviews.toLocaleString()+')']];
-  el.innerHTML='<div class="tbl-wrap"><table><tr><th></th>'+sel.map(f=>'<th>'+esc(f.name)+'<br><a style="font-weight:400;font-size:12px;color:#F2C94C" href="firm.html?firm='+f.slug+'">View profile →</a></th>').join('')+'</tr>'+rows.map(([label,fn])=>{const vals=sel.map(fn);const diff=new Set(vals).size>1;return '<tr><td><b>'+label+'</b></td>'+vals.map(v=>'<td class="'+(diff?'diff':'')+'">'+esc(v)+'</td>').join('')+'</tr>'}).join('')+'</table></div><p style="margin-top:12px;font-size:13px;color:var(--muted)">* Fees are sample/illustrative. Differences are highlighted. Verify every figure on the official site before you buy.</p>'+affiliateNote();
-  window.renderCompare=renderCompare;
-}
-/* ---- Cases ---- */
-function getCases(){return store.get('cases',[])}
-function caseId(){return 'FC-2026-'+String(Math.floor(1000+Math.random()*9000))}
-const CASE_STEPS=['Submitted','Initial screening','Under review','Firm contacted','Firm responded','Facilitation in progress','Resolved'];
-function submitCase(e){e.preventDefault();const id=caseId();const c={id,firm:$('#case-firm').value,name:$('#case-name').value.trim(),email:$('#case-email').value.trim(),cat:$('#case-cat').value,amount:$('#case-amount').value.trim(),date:$('#case-date').value,incident:$('#case-incident').value.trim(),status:'Submitted',step:0,submitted:new Date().toISOString().slice(0,10),history:[{s:'Submitted',d:new Date().toISOString().slice(0,10),note:'Case received. Our team will screen it for completeness and scope.'}]};const all=getCases();all.unshift(c);store.set('cases',all);$('#case-result').innerHTML='<div class="result"><h3>Case submitted — '+id+'</h3><p>We have received your case. Keep your case ID safe — you will need it to track progress.</p><p style="color:var(--muted);font-size:14px">Funded Case facilitates communication between traders and firms. We are not a regulator, court or law firm, and we cannot guarantee a payout.</p><button class="btn btn-dark" onclick="document.getElementById(\'track-id\').value=\''+id+'\';FC.trackCase();document.getElementById(\'track-result\').scrollIntoView&&document.getElementById(\'track-result\').scrollIntoView({behavior:\'smooth\'})">Track this case →</button></div>';e.target.reset();toast('Case '+id+' submitted.')}
-function trackCase(){const id=($('#track-id').value||'').trim().toUpperCase();const box=$('#track-result');if(!box)return;const c=getCases().find(x=>x.id.toUpperCase()===id)||(window.FC_CASES_SAMPLE||[]).find(x=>x.id===id);
-  if(!c){box.innerHTML='<p>No case found with ID “'+esc(id)+'”. Check the ID and try again, or submit a new case above.</p>';return}
-  box.innerHTML='<h3>'+esc(c.id)+' — '+esc(c.firm)+' · '+esc(c.cat)+'</h3><p><span class="badge green">'+esc(c.status)+'</span> · Submitted '+esc(c.date||c.submitted||'')+'</p><ol class="timeline" style="margin-top:18px">'+CASE_STEPS.map((s,i)=>'<li class="'+(c.step!=null?(i<=c.step?'done':''):(s===c.status||CASE_STEPS.indexOf(c.status)>=i?'done':''))+'"><b>'+s+'</b><span>'+(c.history&&c.history[i]?esc(c.history[i].note):i===0?'Case received.':'Pending — we will update you when this stage is reached.')+'</span></li>').join('')+'</ol><p style="color:var(--muted);font-size:14px">Status updates are sent by email. If the firm does not respond, we record the attempts and mark the case accordingly — non-response is not proof the allegation is true.</p>'}
-function initCases(){renderPublicCases();$('#case-form')?.addEventListener('submit',submitCase)}
-function renderPublicCases(){const el=$('#public-cases');if(!el)return;const mine=getCases().map(c=>({id:c.id,firm:(firmBySlug(c.firm)||{}).name||c.firm,cat:c.cat,status:c.status,date:c.submitted,summary:'Your submitted case. Full details are private to you.'}));const all=[...mine,...(window.FC_CASES_SAMPLE||[])];el.innerHTML=all.map(c=>'<article class="card"><b>'+esc(c.id)+' — '+esc(c.firm)+'</b> <span class="badge '+(c.status==='Resolved'?'green':c.status==='Unresolved'?'red':'')+'">'+esc(c.status)+'</span><p style="margin-top:8px">'+esc(c.summary)+'</p><small>'+esc(c.cat)+' · '+esc(c.date)+'</small></article>').join('')}
-window.FC.trackCase=trackCase;
-/* ---- Tools ---- */
-function num(id){return parseFloat(($('#'+id)||{}).value)||0}
-function initTools(){
-  const dd=()=>{const bal=num('dd-balance'),dp=num('dd-daily'),mp=num('dd-max'),eq=num('dd-equity')||bal;$('#dd-out').innerHTML='<div class="row"><span>Daily loss limit</span><b>'+money(bal*dp/100)+'</b></div><div class="row"><span>Maximum loss limit</span><b>'+money(bal*mp/100)+'</b></div><div class="row"><span>Remaining allowable loss (today)</span><b>'+money(Math.max(0,bal*dp/100-(bal-eq)))+'</b></div><div class="row"><span>Daily breach level</span><b>'+money(bal-bal*dp/100)+'</b></div><div class="row"><span>Maximum breach level</span><b>'+money(bal-bal*mp/100)+'</b></div><p class="hint">Estimate only — firms calculate drawdown differently (balance vs equity, static vs trailing). Confirm the exact method in the firm\u2019s rules.</p>'};
-  ['dd-balance','dd-daily','dd-max','dd-equity'].forEach(id=>$('#'+id)?.addEventListener('input',dd));dd();
-  const ps=()=>{const g=num('ps-gross'),s=num('ps-split'),f=num('ps-fees');$('#ps-out').innerHTML='<div class="row"><span>Your share ('+s+'%)</span><b>'+money(g*s/100-f)+'</b></div><div class="row"><span>Firm share</span><b>'+money(g*(100-s)/100)+'</b></div><div class="row"><span>Estimated net payout</span><b>'+money(Math.max(0,g*s/100-f))+'</b></div>'};['ps-gross','ps-split','ps-fees'].forEach(id=>$('#'+id)?.addEventListener('input',ps));ps();
-  const cf=()=>{const fee=num('cf-fee'),addons=num('cf-addons'),tax=num('cf-tax');$('#cf-out').innerHTML='<div class="row"><span>Challenge fee</span><b>'+money(fee)+'</b></div><div class="row"><span>Add-ons</span><b>'+money(addons)+'</b></div><div class="row"><span>Taxes / payment fees</span><b>'+money(tax)+'</b></div><div class="row"><span>Total estimated cost</span><b>'+money(fee+addons+tax)+'</b></div>'};['cf-fee','cf-addons','cf-tax'].forEach(id=>$('#'+id)?.addEventListener('input',cf));cf();
-  const pz=()=>{const bal=num('pz-balance'),risk=num('pz-risk'),entry=num('pz-entry'),sl=num('pz-sl');const perUnit=Math.abs(entry-sl);const riskAmt=bal*risk/100;const size=perUnit>0?riskAmt/perUnit:0;$('#pz-out').innerHTML='<div class="row"><span>Amount at risk</span><b>'+money(riskAmt)+'</b></div><div class="row"><span>Distance to stop</span><b>'+perUnit.toFixed(2)+'</b></div><div class="row"><span>Estimated position size</span><b>'+size.toLocaleString(undefined,{maximumFractionDigits:2})+' units</b></div><p class="hint">Contract sizes and pip values differ by instrument and broker — confirm the specification for your instrument before trading.</p>'};['pz-balance','pz-risk','pz-entry','pz-sl'].forEach(id=>$('#'+id)?.addEventListener('input',pz));pz();
-  $('#rule-check')?.addEventListener('click',()=>{const f=firmBySlug($('#rc-firm').value);const q=($('#rc-q').value||'').toLowerCase();if(!f){$('#rc-out').innerHTML='<p>Choose a firm first.</p>';return}let ans='';if(q.includes('news'))ans='News trading: '+f.news+'. Source: firm rules, last checked '+f.lastChecked+'.';else if(q.includes('weekend'))ans='Weekend holding: '+f.weekend+'. Source: firm rules, last checked '+f.lastChecked+'.';else if(q.includes('ea')||q.includes('robot')||q.includes('automat'))ans='EA / automated trading: '+f.ea+'. Source: firm rules, last checked '+f.lastChecked+'.';else if(q.includes('drawdown'))ans='Drawdown: daily '+f.dailyDD+', maximum '+f.maxDD+' ('+f.ddType+'). Source: firm rules, last checked '+f.lastChecked+'.';else if(q.includes('payout'))ans='Payouts: split '+f.split+', cycle '+f.payoutCycle+', first payout '+f.firstPayout+'. Source: firm rules, last checked '+f.lastChecked+'.';else ans='Not verified for this firm in our sample data. Please check the firm\u2019s official rules page — we do not invent rules.';$('#rc-out').innerHTML='<div class="result"><b>Answer (sample data)</b><p style="margin-top:8px">'+esc(ans)+'</p></div>'});
-  renderPayouts();renderJournal();
-  $('#payout-form')?.addEventListener('submit',e=>{e.preventDefault();const p={firm:$('#po-firm').value,amount:$('#po-amount').value,date:$('#po-date').value,status:$('#po-status').value};const all=store.get('payouts',[]);all.unshift(p);store.set('payouts',all);e.target.reset();renderPayouts();toast('Payout record saved.')});
-  $('#journal-form')?.addEventListener('submit',e=>{e.preventDefault();const t={pair:$('#j-pair').value.trim(),side:$('#j-side').value,risk:+($('#j-risk').value||0),result:+($('#j-result').value||0),date:new Date().toISOString().slice(0,10)};if(!t.pair){toast('Add the instrument first.');return}const all=store.get('journal',[]);all.unshift(t);store.set('journal',all);e.target.reset();renderJournal();toast('Trade added to your journal.')});
-  $('#journal-export')?.addEventListener('click',()=>{const all=store.get('journal',[]);if(!all.length){toast('No trades to export yet.');return}const csv='date,pair,side,risk,result\n'+all.map(t=>[t.date,t.pair,t.side,t.risk,t.result].join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='funded-case-journal.csv';a.click();toast('Journal exported as CSV.')});
-}
-function renderPayouts(){const el=$('#payout-list');if(!el)return;const all=store.get('payouts',[]);el.innerHTML=all.length?all.map(p=>{const f=firmBySlug(p.firm);return '<div class="row"><span>'+esc(f?f.name:p.firm)+' · '+esc(p.date)+'</span><b>'+money(p.amount)+' · '+esc(p.status)+'</b></div>'}).join(''):'<p style="color:var(--muted)">No payout records yet — add your first one above.</p>'}
-function renderJournal(){const el=$('#journal-list');const st=$('#journal-stats');if(!el)return;const all=store.get('journal',[]);if(!all.length){el.innerHTML='<p style="color:var(--muted)">No trades yet — add your first trade above.</p>';if(st)st.innerHTML='';return}
-  const wins=all.filter(t=>t.result>0).length,losses=all.filter(t=>t.result<0).length,grossWin=all.filter(t=>t.result>0).reduce((a,t)=>a+t.result,0),grossLoss=Math.abs(all.filter(t=>t.result<0).reduce((a,t)=>a+t.result,0));
-  if(st)st.innerHTML='<div class="row"><span>Trades</span><b>'+all.length+'</b></div><div class="row"><span>Win rate</span><b>'+(all.length?Math.round(wins/all.length*100):0)+'%</b></div><div class="row"><span>Profit factor</span><b>'+(grossLoss? (grossWin/grossLoss).toFixed(2):'—')+'</b></div><div class="row"><span>Net result</span><b>'+money(all.reduce((a,t)=>a+t.result,0))+'</b></div>';
-  el.innerHTML=all.map(t=>'<div class="row"><span>'+esc(t.date)+' · '+esc(t.pair)+' · '+esc(t.side)+'</span><b style="color:'+(t.result>=0?'var(--green)':'var(--red)')+'">'+(t.result>=0?'+':'')+money(t.result)+'</b></div>').join('')}
-/* ---- Guides ---- */
-function renderGuides(){const el=$('#guides-list');if(!el)return;el.innerHTML=(window.FC_GUIDES||[]).map(g=>'<article class="card guide-card reveal in" id="'+g.slug+'"><img class="guide-img" src="'+g.img+'" alt="'+esc(g.title)+'" loading="lazy"><div class="pad"><span class="badge">'+esc(g.cat)+'</span><h3 style="margin-top:10px">'+esc(g.title)+'</h3><p>'+esc(g.excerpt)+'</p><button class="btn btn-ghost btn-sm" style="margin-top:12px" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display===\'block\'?\'none\':\'block\';this.textContent=this.textContent.includes(\'Read\')?\'Hide guide ↑\':\'Read guide →\'">Read guide →</button><div style="display:none;margin-top:12px"><p>'+esc(g.body)+'</p></div></div></article>').join('');initReveal()}
-/* ---- Dashboard ---- */
-function renderDashboard(){const el=$('#dash-body');if(!el)return;const u=currentUser();if(!u){el.innerHTML='<div class="card"><h3>Sign in to see your dashboard</h3><p>Your saved firms, comparisons, reviews, cases and payout tracker live here.</p><button class="btn btn-gold" style="margin-top:14px" onclick="FC.openAuth()">Sign in / Create account</button></div>';return}
-  const saved=getSaved().map(firmBySlug).filter(Boolean),cases=getCases(),reviews=getReviews(),payouts=store.get('payouts',[]),journal=store.get('journal',[]);
-  el.innerHTML='<p class="lead">Welcome back, '+esc(u.name)+' · Member since '+esc(u.joined)+'</p><div class="stat-grid" style="margin:20px 0"><div class="stat"><b>'+saved.length+'</b><span>Saved firms</span></div><div class="stat"><b>'+cases.length+'</b><span>My cases</span></div><div class="stat"><b>'+reviews.length+'</b><span>My reviews</span></div><div class="stat"><b>'+journal.length+'</b><span>Journal trades</span></div></div>'+
-  '<div class="grid g2"><div class="card"><h3>Saved firms</h3>'+(saved.length?saved.map(f=>'<p><a href="firm.html?firm='+f.slug+'"><b>'+esc(f.name)+'</b></a> · '+esc(f.split)+' split</p>').join(''):'<p style="color:var(--muted)">Nothing saved yet — use ♡ Save on any firm card.</p>')+'<a class="btn btn-dark btn-sm" style="margin-top:12px" href="firms.html">Browse firms →</a></div>'+
-  '<div class="card"><h3>My cases</h3>'+(cases.length?cases.map(c=>'<p><b>'+esc(c.id)+'</b> · '+esc(c.cat)+' · <span class="badge green">'+esc(c.status)+'</span></p>').join(''):'<p style="color:var(--muted)">No cases yet.</p>')+'<a class="btn btn-dark btn-sm" style="margin-top:12px" href="cases.html">Open a case →</a></div>'+
-  '<div class="card"><h3>My reviews</h3>'+(reviews.length?reviews.map(r=>'<p><b>'+esc((firmBySlug(r.firm)||{}).name||r.firm)+'</b> · '+r.rating+'/5 · '+esc(r.verified)+'</p>').join(''):'<p style="color:var(--muted)">No reviews yet.</p>')+'<a class="btn btn-dark btn-sm" style="margin-top:12px" href="reviews.html">Write a review →</a></div>'+
-  '<div class="card"><h3>Payout tracker</h3>'+(payouts.length?payouts.slice(0,3).map(p=>'<p>'+esc((firmBySlug(p.firm)||{}).name||p.firm)+' · '+money(p.amount)+' · '+esc(p.status)+'</p>').join(''):'<p style="color:var(--muted)">No payout records yet.</p>')+'<a class="btn btn-dark btn-sm" style="margin-top:12px" href="tools.html">Open tools →</a></div></div>'}
-/* ---- AI Match (rule-based guided matcher) ---- */
-function initMatch(){$('#match-form')?.addEventListener('submit',e=>{e.preventDefault();const size=+$('#m-size').value,budget=+$('#m-budget').value,model=$('#m-model').value,news=$('#m-news').value,ea=$('#m-ea').value,payout=$('#m-payout').value;
-  const scored=FIRMS.map(f=>{let s=0,why=[];if(f.sizes.includes(size)){s+=3;why.push('Offers '+money(size)+' accounts')}if(f.feeFrom<=budget){s+=2;why.push('Starting fee '+money(f.feeFrom)+' is within your '+money(budget)+' budget')}else why.push('Starting fee '+money(f.feeFrom)+' is above your budget — check the official site');if(!model||f.models.includes(model)){s+=2;if(model)why.push('Offers '+model)}if(news==='yes'&&f.news.toLowerCase().startsWith('allowed')){s+=1;why.push('News trading allowed')}if(ea==='yes'&&f.ea.toLowerCase().startsWith('allowed')){s+=1;why.push('EA trading allowed')}if(payout==='fast'&&f.payoutCycle.toLowerCase().includes('weekly')){s+=1;why.push('Weekly payout cycle')}return{f,s,why}}).sort((a,b)=>b.s-a.s).slice(0,3);
-  $('#match-out').innerHTML='<h3>Your shortlist</h3><p style="color:var(--muted)">Guided matcher — rule-based, not a recommendation. Ranking is by how many of your stated preferences each firm matches. Commission never affects the order.</p>'+scored.map(x=>'<div class="card" style="margin-top:14px"><b>'+esc(x.f.name)+'</b> · '+x.s+' matches<div style="margin-top:8px">'+x.why.map(w=>'<span class="badge grey" style="margin:2px">'+esc(w)+'</span>').join('')+'</div><div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-dark btn-sm" href="firm.html?firm='+x.f.slug+'">View profile</a><a class="btn btn-gold btn-sm" href="'+esc(x.f.site)+'" target="_blank" rel="noopener sponsored">Get funded →</a></div></div>').join('')+sampleNote()+affiliateNote();$('#match-out').scrollIntoView&&$('#match-out').scrollIntoView({behavior:'smooth'})})}
+document.addEventListener("DOMContentLoaded",()=>{initChrome();initPortalEnhance();initChallengeDetail();initTheme();initNav();initSearch();renderTray();initHomeTabs();initDirectory();initChallenges();initProfile();initCompare();initCalcs();initJournal();initPayoutTracker();initMatcher();initCases();initForms();initPortal();initFavourites();initArticle();});
+})();
+
+/* Owner polish 11 Dec: golden ambient parallax + scroll reveal */
+(function(){
+ if(typeof document==="undefined"||!document.body)return;
+ const amb=document.createElement("div");amb.className="ambient";amb.setAttribute("aria-hidden","true");
+ amb.innerHTML='<span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span><span class="gold-thread-line"></span>';
+ document.body.prepend(amb);
+ let ticking=false;
+ const onScroll=()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{const y=scrollY;
+  amb.style.setProperty("--par",Math.min(y,2400)+"px");ticking=false})};
+ addEventListener("scroll",onScroll,{passive:true});onScroll();
+ const els=document.querySelectorAll(".card,.offer-tile,.firm-card,.explore-card");
+ els.forEach(el=>el.classList.add("reveal"));
+ if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:0,rootMargin:"0px 0px 120px 0px"});
+  els.forEach(el=>io.observe(el));setTimeout(()=>els.forEach(el=>el.classList.add("in")),2500);
+ }else els.forEach(el=>el.classList.add("in"));
+})();
